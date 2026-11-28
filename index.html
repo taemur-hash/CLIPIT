@@ -86,7 +86,7 @@
   <div class="cardhead"><h2>5. YouTube Studio — Publish & Insights</h2><span class="tiny">Official YouTube APIs</span></div>
   <div class="ytstate" id="ytStatus">Not connected. To activate publishing, host this app on HTTPS and enter your Google OAuth client ID.</div>
   <details class="ytsetupdetails" id="ytSetup"><summary>First-time YouTube connection setup</summary>
-    <p class="yt-note" style="margin-top:12px">The OAuth Client ID for CLIPIT is preconfigured. For sign-in, open the hosted HTTPS app and ensure YouTube Data API v3, YouTube Analytics API, and the OAuth consent screen are configured in its Google Cloud project. The authorized JavaScript origin must be <b>https://taemur-cell.github.io</b>. No client secret belongs in this app.</p>
+    <p class="yt-note" style="margin-top:12px">The OAuth Client ID for CLIPIT is preconfigured. For sign-in, open the hosted HTTPS app and ensure YouTube Data API v3, YouTube Analytics API, and the OAuth consent screen are configured in its Google Cloud project. The authorized JavaScript origin must include <b>https://taemur-hash.github.io</b> in the Google Cloud OAuth client (keep the old origin if the original site remains active). No client secret belongs in this app.</p>
     <label class="fieldlabel" for="ytClientId">Google OAuth Client ID</label>
     <input type="text" id="ytClientId" inputmode="text" placeholder="1234567890-xxxx.apps.googleusercontent.com" autocomplete="off">
     <div class="buttons"><button type="button" class="secondary" id="ytSaveClient">Save public client ID</button><a class="buttonlike quiet" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/credentials">Google Cloud credentials</a></div>
