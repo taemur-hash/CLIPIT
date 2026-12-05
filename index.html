@@ -10,7 +10,7 @@
 /* v5 YouTube integration */
 .ytcard{border-color:#51404a;background:#211f27}.yt-red{background:#f03e50;color:#fff;border-color:#f03e50}.yt-red:hover{background:#d62e43}.yt-note{color:#b8c3ce;font-size:12px;line-height:1.6}.yt-statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.yt-stat{padding:12px;background:#131c26;border:1px solid #364353;border-radius:10px;min-width:0}.yt-stat small{display:block;font-size:11px;color:#9babbb}.yt-stat strong{font-size:18px;display:block;overflow-wrap:anywhere}.ytvideolist,.ytcommentlist{display:grid;gap:8px;margin-top:12px}.ytvideo{padding:11px;border:1px solid #384651;border-radius:10px;background:#161f29;display:flex;gap:10px;align-items:center}.ytvideo img{width:82px;height:47px;object-fit:cover;border-radius:6px;flex:0 0 auto}.ytvideo .ytmeta{min-width:0;flex:1}.ytvideo .ytmeta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ytvideo small,.ytcomment small{display:block;color:#acb9c5;font-size:11px}.ytvideo a,.ytcard a{color:#a6e9d7}.ytcomment{padding:12px;background:#141f29;border:1px solid #384651;border-radius:10px;overflow-wrap:anywhere}.ytcomment p{white-space:pre-wrap;margin:7px 0;font-size:13px}.ytchart{display:flex;gap:3px;align-items:end;height:90px;margin:12px 0 2px;background:#15212a;padding:8px;border-radius:8px}.ytchart i{display:block;flex:1;min-height:2px;border-radius:3px 3px 0 0;background:#91dccc}.ytstate{padding:10px 12px;background:#11232b;border:1px solid #35535a;border-radius:9px;font-size:12px;margin:9px 0;white-space:pre-wrap}.ytstate.bad{border-color:#88535a;color:#ffb4b4}.ytfilepill{overflow-wrap:anywhere;background:#111c27;border-radius:9px;padding:11px;font-size:12px}.ytform{margin:10px 0}.ytform label{display:block;color:#bed0d9;font-size:12px;margin-bottom:8px}.ytform textarea{width:100%;min-height:90px;resize:vertical;border-radius:9px;padding:10px;border:1px solid #435261;background:#111923;color:#edf2f4;font:inherit;margin:5px 0}.ytdialog{max-width:560px;max-height:90vh;overflow:auto}.yt-upload-status{font-size:12px;color:#c3dfd3;padding:8px 0;white-space:pre-wrap}.ytsetupdetails summary{cursor:pointer;color:#b7dfd7;font-weight:600}.ytsetupdetails{margin:12px 0}.ytdivider{border-top:1px solid #384451;margin:16px 0}.yt-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.yt-metric{font-size:12px;color:#b7c8cf;margin-top:8px}@media(max-width:620px){.yt-statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ytvideo img{width:66px;height:44px}.ytdialog{max-height:96dvh;padding:14px}}
 
-</style><title>CLIPIT AI — Unified Creator Studio</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./mobile-ui.css"><link rel="stylesheet" href="./creator-watch.css?v=6.5-browser-player"><link rel="stylesheet" href="./desktop-ui.css?v=7.0-unified"></head>
+</style><title>CLIPIT AI — Unified Creator Studio</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./mobile-ui.css"><link rel="stylesheet" href="./creator-watch.css?v=6.5-browser-player"><link rel="stylesheet" href="./desktop-ui.css?v=7.0-unified"><link rel="stylesheet" href="./free-footage.css"></head>
 <body>
 <header class="top"><div class="logo"><span class="mark">▶</span><div>AI Clip Studio <small>Phone editor + YouTube Studio • v5.0</small></div></div><button id="helpButton" class="quiet">Guide & help</button></header>
 <main class="wrap">
@@ -35,6 +35,36 @@
 <div class="buttons"><button id="markStart" class="quiet" disabled>Use player as start</button><button id="markEnd" class="quiet" disabled>Use player as end</button><button id="add" class="secondary" disabled>Add custom clip</button></div>
 </section>
 </div>
+<section class="card" id="freeFootage" aria-label="Free Footage">
+  <div class="footage-eyebrow">SOURCE LIBRARY · FREE TO EDIT</div>
+  <div class="footage-intro"><h2>Free Footage</h2><p>Find architectural stock videos on Pexels, download directly from the original source, and create your own edits in CLIPIT. No API account, paid backend, or third-party YouTube downloads.</p></div>
+  <div class="footage-grid" aria-label="Pexels stock video searches">
+    <article class="footage-tile"><div class="footage-art art-brutal" aria-hidden="true"></div><h3>Brutalism</h3><p>Monumental forms, heavy masses, raw architecture.</p><a href="https://www.pexels.com/search/videos/brutalism%20architecture/" target="_blank" rel="noopener noreferrer">Explore on Pexels ↗</a></article>
+    <article class="footage-tile"><div class="footage-art art-shadow" aria-hidden="true"></div><h3>Concrete &amp; Shadows</h3><p>Sunlight, deep contrast and architectural surfaces.</p><a href="https://www.pexels.com/search/videos/architectural%20concrete/" target="_blank" rel="noopener noreferrer">Explore on Pexels ↗</a></article>
+    <article class="footage-tile"><div class="footage-art art-build" aria-hidden="true"></div><h3>Construction</h3><p>Job sites, material textures, building processes.</p><a href="https://www.pexels.com/search/videos/construction/" target="_blank" rel="noopener noreferrer">Explore on Pexels ↗</a></article>
+    <article class="footage-tile"><div class="footage-art art-interior" aria-hidden="true"></div><h3>Interiors</h3><p>Spaces, furnishings, details and walk-through shots.</p><a href="https://www.pexels.com/search/videos/interior%20design/" target="_blank" rel="noopener noreferrer">Explore on Pexels ↗</a></article>
+  </div>
+  <div class="footage-flow">
+    <h3>From Pexels to your next Short</h3>
+    <ol class="footage-steps">
+      <li><strong>Explore:</strong> tap a collection above. Pexels opens in a new browser tab.</li>
+      <li><strong>Download:</strong> open a specific video page, review its license, and download an MP4 from Pexels.</li>
+      <li><strong>Import:</strong> return to the CLIPIT tab, tap below, then choose the file from Android <b>Files → Downloads</b> or your desktop Downloads folder.</li>
+      <li><strong>Create:</strong> use the existing automatic clip suggestions, editor and Download controls. You decide if and where to publish.</li>
+    </ol>
+    <button type="button" class="primary full footage-import" id="footageImportFile">↓ Import downloaded MP4 into CLIPIT</button>
+    <label class="footage-url-label" for="footageSourceUrl">Keep the original source URL with this clip</label>
+    <input id="footageSourceUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.pexels.com/video/your-video-123456/">
+    <p class="helper">Copy the URL from the individual Pexels video page, not the search results. Save it before or after importing; CLIPIT associates it with the selected file locally.</p>
+    <div class="footage-source-actions">
+      <button type="button" class="secondary" id="footageSaveSource">Save source with clip</button>
+      <a id="footageOpenSource" href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer" hidden>Revisit source ↗</a>
+      <button type="button" class="quiet" id="footageClearSource" hidden>Clear saved source</button>
+    </div>
+    <div id="footageSourceStatus" role="status">Download a video from Pexels, choose the file, then save its individual source page URL. We keep that record in this browser and offer a .txt source note with exported clips.</div>
+  </div>
+  <p class="footage-disclaimer">Pexels permits free editing and social-media use, but check the <a href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">current Pexels license</a> and each video's content before publishing. Credit is appreciated but not required. Avoid redistribution of unaltered stock, misleading endorsements, and problematic uses of recognizable people or brands. Your source URL is stored on this device, not embedded inside MP4 files.</p>
+</section>
 <section class="card" id="contextStudio">
  <div class="cardhead"><h2>3. Context AI — Dialogue + Actions</h2><span class="tiny">Urdu • English • Visual evidence</span></div>
  <p class="helper">For contextual highlights, first analyze the source in the optional free Colab notebook, then import its <code>context_analysis.json</code> here. You may also import an SRT/VTT subtitle file for dialogue-only scoring. The browser does <b>not</b> send your video to an AI server automatically.</p>
@@ -147,7 +177,7 @@
 <script>window.CLIP_STUDIO_YOUTUBE_CLIENT_ID = '784143642709-o8q9u09eaeene077n54jj0emo3vln3ts.apps.googleusercontent.com';</script>
 <script src="./context_engine.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=7.0-unified" defer></script><script src="./update-check.js" defer></script>
+<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=7.0-unified" defer></script><script src="./free-footage.js" defer></script><script src="./update-check.js" defer></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -173,6 +203,7 @@ const refresh=()=>{
   left.append(title,times);if(clip.reason){const why=document.createElement('small');why.textContent='Why: '+clip.reason;left.append(why)}
   const actions=document.createElement('div');actions.className='clipactions';
   for(const [label,fn] of [['Preview',()=>{preview.currentTime=clip.start;preview.play().catch(()=>{});preview.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{if(preview.currentTime>=clip.end)preview.pause()},Math.max(0,clip.end-clip.start)*1000)}],['Edit video',()=>openEditor(index)],['Save clip',()=>savePlannedClip(index)],['▶ Publish',()=>ytPublishPlannedClip(index)],['Trim',()=>{const start=prompt('Start (MM:SS or HH:MM:SS)',fmt(clip.start));if(start===null)return;const end=prompt('End (MM:SS or HH:MM:SS)',fmt(clip.end));if(end===null)return;const a=parseTime(start),b=parseTime(end);if(!validRange(a,b)){say('Invalid clip times. They must be inside the source video.',true);return}clip.start=a;clip.end=b;refresh()}],['Remove',()=>{state.clips.splice(index,1);refresh()}]]){const b=document.createElement('button');b.className=label==='▶ Publish'?'yt-red':'quiet';b.textContent=label;b.disabled=state.busy;b.onclick=fn;actions.append(b)}
+  window.ClipitFootage?.decorateClipRow(left,clip,index);
   row.append(left,actions);box.append(row);
  });
 };
@@ -583,7 +614,7 @@ function addRendered(result,i){
  makeButton('⬇ Download',()=>downloadBlob(item));
  makeButton('↗ Share / Photos',()=>shareBlob(item),'quiet');
  const status=document.createElement('div');status.className='foot';status.textContent='Tap Save as to choose a folder. If not supported, Download saves through Chrome.';
- card.append(title,video,actions,status);$('downloads').append(card);
+ card.append(title,video,actions,status);window.ClipitFootage?.decorateRenderedCard(card,name);$('downloads').append(card);
  return item;
 }
 function setupSaveAll(){
