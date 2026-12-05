@@ -80,6 +80,9 @@ async function runMobile(){
  await page.locator('#length').fill('3');
  await page.locator('#count').selectOption('1');
  await page.locator('#auto').click();
+ await page.waitForFunction(()=>document.querySelectorAll('#clipList .clip').length>0,null,{timeout:45000});
+ // On mobile the workspace deliberately keeps generated suggestions in the Clips tab.
+ await page.locator('.mobile-nav [data-screen="clips"]').click();
  await page.locator('#clipList .clip').first().waitFor({state:'visible',timeout:45000});
  assert.equal(await page.locator('#clipList .clip').count(),1);
  assert.equal(await page.locator('#clipList .footage-provenance a').first().getAttribute('href'),videoPage);
