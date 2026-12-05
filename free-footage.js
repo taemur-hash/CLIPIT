@@ -164,7 +164,7 @@
   if (importButton) importButton.addEventListener('click',() => {
     if (!source) return;
     const entered = validatedSource(urlField?.value || '');
-    if (entered && !fileKey) pendingUrl = entered;
+    if (entered && (!fileKey || entered !== sourceUrl)) pendingUrl = entered;
     navigateToCreate();
     // Directly within user gesture: works with Chrome's Android file picker.
     source.click();
