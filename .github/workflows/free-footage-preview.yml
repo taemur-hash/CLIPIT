@@ -1,0 +1,51 @@
+name: CLIPIT Free Footage branch preview tests
+on:
+  push:
+    branches:
+      - feature/free-footage-update-later-2026-12-05
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript syntax checks
+        run: |
+          node --check mobile-ui.js
+          node --check desktop-ui.js
+          node --check free-footage.js
+          node --check update-check.js
+          node --check creator-watch.js
+          node --check sw.js
+          python - <<'PY'
+          from pathlib import Path
+          html=Path('index.html').read_text()
+          block=html[html.rfind('<script>')+8:html.rfind('</script>')]
+          Path('/tmp/clipit-branch-inline.js').write_text(block)
+          PY
+          node --check /tmp/clipit-branch-inline.js
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Create an original, permitted fixture (not scraped from Pexels)
+        run: |
+          mkdir -p tests/fixtures tests/artifacts
+          ffmpeg -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=15 -f lavfi -i sine=frequency=440:sample_rate=44100 -t 8 -c:v libx264 -pix_fmt yuv420p -preset veryfast -c:a aac -movflags +faststart tests/fixtures/permitted-demo.mp4
+      - name: Browser end-to-end desktop and mobile emulation
+        run: node tests/free-footage.e2e.mjs
+      - name: Upload previews and test captures (even on failure)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clipit-footage-preview-screenshots
+          path: tests/artifacts/
+          if-no-files-found: warn
