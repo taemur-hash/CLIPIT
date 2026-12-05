@@ -26,7 +26,15 @@ const server = http.createServer((req,res)=>{
 server.listen(0,'127.0.0.1');
 await once(server,'listening');
 const base = 'http://127.0.0.1:'+server.address().port+'/';
-const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream']});
+const launchArgs = {headless:true,args:['--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream']};
+let browser;
+try {
+  browser = await chromium.launch({...launchArgs,channel:'chrome'});
+  console.log('Browser engine: installed Google Chrome (MP4/H.264 capable)');
+} catch (e) {
+  console.log('Installed Chrome unavailable; using Playwright Chromium: '+e.message.split('\n')[0]);
+  browser = await chromium.launch(launchArgs);
+}
 const errors=[];
 async function checkLayout(page,label){
  const layout=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
@@ -62,7 +70,10 @@ async function runMobile(){
  await page.locator('#footageImportFile').click();
  const picker=await choose;
  await picker.setFiles(fixture);
- await page.waitForFunction(()=>document.getElementById('notice').textContent.includes('Video imported successfully'),{timeout:25000});
+ await page.waitForTimeout(1200);
+ const importDiag=await page.evaluate(()=>({notice:document.getElementById('notice')?.textContent,metadata:document.getElementById('metadata')?.textContent,videoError:document.getElementById('preview')?.error?.code||null,videoDuration:document.getElementById('preview')?.duration||null,fileName:document.getElementById('source')?.files?.[0]?.name||null}));
+ console.log('MP4 import diagnostics:',JSON.stringify(importDiag));
+ await page.waitForFunction(()=>document.getElementById('notice').textContent.includes('Video imported successfully'),null,{timeout:12000});
  assert.equal(await page.locator('body').getAttribute('data-clipit-screen'),'create');
  const storedSource = await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('clipit:free-footage:v1:')).map(k=>localStorage.getItem(k)));
  assert(storedSource.includes(videoPage),'Pexels source URL did not persist with the imported file');
