@@ -147,7 +147,7 @@
 <script>window.CLIP_STUDIO_YOUTUBE_CLIENT_ID = '784143642709-o8q9u09eaeene077n54jj0emo3vln3ts.apps.googleusercontent.com';</script>
 <script src="./context_engine.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=7.0-unified" defer></script>
+<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=7.0-unified" defer></script><script src="./update-check.js" defer></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -863,5 +863,10 @@ $('ytConfirmUpload').onclick=async()=>{
  finally{yt.uploading=false;yt.xhr=null;$('ytConfirmUpload').disabled=false;$('ytCancelUpload').hidden=true;$('ytClosePublish').disabled=false;ytRenderConnection()}
 };
 ytLoadSettings();
+// The update notifier never reloads during a render or YouTube upload, and warns about unsaved work.
+window.ClipitUpdateSafety=()=>({
+ busy: Boolean(state.busy || yt.uploading),
+ hasUnsavedWork: Boolean(state.file || state.clips.length || state.rendered.length || state.contextData || yt.pending || document.querySelector('dialog[open]'))
+});
 
 </script></body></html>
