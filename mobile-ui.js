@@ -9,7 +9,7 @@
    if (logo) logo.innerHTML='<span class="mark" aria-hidden="true">▶</span><div><div class="brand-name">CLIPIT <span>AI</span></div><small class="brand-sub">MOBILE CREATOR STUDIO</small></div>';
    const help=select('helpButton'); if(help) help.textContent='Help';
    const layout=document.querySelector('.layout'), hero=document.querySelector('.hero');
-   const cloud=document.querySelector('.wrap > .card:not(.results):not(.ytcard):not(#contextStudio)');
+   const cloud=document.querySelector('.wrap > .card:not(.results):not(.ytcard):not(#contextStudio):not(#creatorWatch):not(#freeFootage)');
    if (cloud) cloud.classList.add('legacy-cloud');
    if (hero) hero.innerHTML='<div class="eyebrow">YOUR CREATOR WORKSPACE</div><h1>Make moments <em>worth sharing.</em></h1><p>Turn your footage into polished Shorts. Discover highlights, fine-tune your clips, then review before publishing.</p><div class="hero-tags"><span><b>✓</b> Edit on your phone</span><span><b>✓</b> You approve uploads</span></div>';
    const headings=[
