@@ -241,6 +241,7 @@
           published: v.snippet?.publishedAt || '',
           duration: parseDuration(v.contentDetails?.duration),
           views: formatViewCount(v.statistics?.viewCount),
+          viewsRaw: v.statistics?.viewCount != null && Number.isSafeInteger(Number(v.statistics.viewCount)) && Number(v.statistics.viewCount)>=0 ? Number(v.statistics.viewCount) : null,
           thumbnailUrls: thumbnailCandidates(v.snippet?.thumbnails),
           live: v.snippet?.liveBroadcastContent
         })).filter(v=>v.duration>=600 && v.live!=='live' && v.live!=='upcoming')
@@ -296,6 +297,11 @@
           const old = Array.isArray(seen[u.id]) ? seen[u.id] : [];
           seen[u.id] = [...new Set([...u.videos,...old])].slice(0,60);
         });
+        // Deliver public YouTube metadata to the optional Director, without persisting it or implying trends.
+        root.dispatchEvent(new CustomEvent('clipit:watch-results',{detail:{videos:results.map(v=>({
+          id:v.id,title:v.title,published:v.published,viewCount:v.viewsRaw,
+          creator:favorites.find(f=>f.id===v.owner)?.title || 'Creator'
+        }))}}));
         save(); last.textContent='Last checked: '+new Date().toLocaleString();
         const newItems=results.filter(v=>Array.isArray(previous[v.owner])&&!previous[v.owner].includes(v.id)).length;
         message(results.length+' eligible long videos found'+(newItems?' · '+newItems+' new since last check':'')+'. Import a permitted source file to draft clips.');
