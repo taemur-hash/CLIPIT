@@ -39,9 +39,9 @@ https://taemur-hash.github.io/CLIPIT/
 
 ## Public YouTube channel connection: launch status
 
-The website already uses one shared Google OAuth web client. Users should never need to configure their own OAuth client ID. **Public OAuth access is not confirmed as enabled**: Google Cloud publishing status cannot be read or changed from GitHub.
+The website already uses one shared Google OAuth web client. Users should never need to configure their own OAuth client ID. **Public OAuth production publishing was confirmed by the project owner's Google Cloud screenshot on December 5, 2026**. Google OAuth verification remains outstanding, with a 2/100 lifetime user count shown in that screenshot.
 
-To move beyond individual approved testers, the owner must set **Google Auth Platform → Audience → External → In production** for the Google Cloud project that owns the client ID in `index.html`. Publishing is free; a billing method is not required just for this setting. Production removes the test-user whitelist, but until the sensitive YouTube scopes are verified Google may show an unverified-app warning and enforce a lifetime 100-user authorization cap.
+To move beyond individual approved testers, the owner has already set **Google Auth Platform → Audience → External → In production** for the Google Cloud project that owns the client ID in `index.html`. Publishing is free; a billing method is not required just for this setting. Production removes the test-user whitelist, but until the sensitive YouTube scopes are verified Google may show an unverified-app warning and enforce a lifetime 100-user authorization cap.
 
-For the full verification submission checklist (branding, privacy policy, verified domain, scope explanations, demo recording and test accounts), see [DEPLOY_AND_CONNECT.md](./DEPLOY_AND_CONNECT.md) and [GitHub issue #1](https://github.com/taemur-hash/CLIPIT/issues/1). **Do not mark public OAuth rollout complete until a new non-tester account connects and Google's verification is approved.**
+For a ready-to-review verification submission kit (scope explanations, branding, domain ownership and demonstration recording), see [OAUTH_VERIFICATION_SUBMISSION.md](./OAUTH_VERIFICATION_SUBMISSION.md) and [GitHub issue #1](https://github.com/taemur-hash/CLIPIT/issues/1). **Do not mark public OAuth rollout complete until a new non-tester account connects and Google's verification is approved.**
 
