@@ -16,6 +16,7 @@ jobs:
         run: |
           node --check context_engine.js
           node --check creator-watch.js
+          node --check update-check.js
           node --check mobile-ui.js
           node - <<'JS'
           require("./creator-watch.js");
