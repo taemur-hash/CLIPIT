@@ -9,7 +9,7 @@
    if (logo) logo.innerHTML='<span class="mark" aria-hidden="true">▶</span><div><div class="brand-name">CLIPIT <span>AI</span></div><small class="brand-sub">MOBILE CREATOR STUDIO</small></div>';
    const help=select('helpButton'); if(help) help.textContent='Help';
    const layout=document.querySelector('.layout'), hero=document.querySelector('.hero');
-   const cloud=document.querySelector('.wrap > .card:not(.results):not(.ytcard):not(#contextStudio):not(#creatorWatch):not(#freeFootage)');
+   const cloud=document.querySelector('.wrap > .card:not(.results):not(.ytcard):not(#contextStudio):not(#creatorWatch):not(#freeFootage):not(#directorStudio)');
    if (cloud) cloud.classList.add('legacy-cloud');
    if (hero) hero.innerHTML='<div class="eyebrow">YOUR CREATOR WORKSPACE</div><h1>Make moments <em>worth sharing.</em></h1><p>Turn your footage into polished Shorts. Discover highlights, fine-tune your clips, then review before publishing.</p><div class="hero-tags"><span><b>✓</b> Edit on your phone</span><span><b>✓</b> You approve uploads</span></div>';
    const headings=[
@@ -47,9 +47,10 @@
    if(layout) layout.parentNode.insertBefore(workflow,layout);
    const shortcuts=document.createElement('div');
    shortcuts.className='mobile-shortcuts';
-   shortcuts.innerHTML='<button type="button" data-screen-link="ai">✦ Context AI</button><button type="button" data-screen-link="clips">▣ View my clips</button>';
+   shortcuts.innerHTML='<button type="button" data-screen-link="director">✧ Director</button><button type="button" data-screen-link="ai">✦ Context AI</button><button type="button" data-screen-link="clips">▣ My clips</button>';
    if(layout) layout.parentNode.insertBefore(shortcuts,layout);
    const screens={
+     director:['DIRECTOR WORKSPACE','Research. Plan. Create.','Build an original shot plan from real Creator Watch metadata or your own idea. Quick Clip remains unchanged.'],
      ai:['CONTEXT ANALYSIS','Find highlights by meaning.','Import timed subtitles or an optional Colab analysis report to rank moments using dialogue and available visual evidence.'],
      clips:['MY WORKSPACE','Review & finish clips.','Adjust timestamps, edit overlays, and save finished videos to your phone.'],
      footage:['FREE FOOTAGE','Discover stock videos.','Browse free Pexels video searches and bring downloaded MP4 files to the existing editor.'],
@@ -57,7 +58,7 @@
      youtube:['PUBLISH & INSIGHTS','Your YouTube channel.','Connect your channel, review videos before upload, and explore available analytics.']
    };
    for(const [key,info] of Object.entries(screens)){
-     const target=key==='ai'?select('contextStudio'):key==='clips'?document.querySelector('.results'):key==='watch'?select('creatorWatch'):key==='footage'?select('freeFootage'):select('youtubeStudio');
+     const target=key==='ai'?select('contextStudio'):key==='clips'?document.querySelector('.results'):key==='watch'?select('creatorWatch'):key==='footage'?select('freeFootage'):key==='director'?select('directorStudio'):select('youtubeStudio');
      if (!target) continue;
      const intro=document.createElement('section');intro.className='screen-title';intro.dataset.screenTitle=key;
      const kicker=document.createElement('div');kicker.className='kicker';kicker.textContent=info[0];
@@ -74,7 +75,7 @@
      watch:'<path d="M4 5h16M5 12h14M7 19h10"/><circle cx="18" cy="5" r="2"/>',
      youtube:'<rect x="2.5" y="5" width="19" height="14" rx="5"/><path d="m10 9 5 3-5 3z"/>'
    };
-   const names={create:'Create',footage:'Footage',ai:'Context AI',clips:'Clips',watch:'Watch',youtube:'YouTube'};
+   const names={create:'Quick Clip',footage:'Footage',ai:'Context AI',clips:'Clips',watch:'Watch',youtube:'YouTube'};
    const nav=document.createElement('nav');nav.className='mobile-nav';nav.setAttribute('aria-label','CLIPIT sections');
    for(const key of Object.keys(names)){
      const button=document.createElement('button');button.type='button';button.dataset.screen=key;
@@ -84,7 +85,7 @@
    }
    document.body.append(nav);
    function screen(key) {
-     if (!Object.hasOwn(names,key)) key='create';
+     if (!Object.hasOwn(names,key) && key!=='director') key='create';
      body.dataset.clipitScreen=key;
      for(const b of nav.querySelectorAll('button')) {
        const active=b.dataset.screen===key;
