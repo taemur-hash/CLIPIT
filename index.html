@@ -10,7 +10,7 @@
 /* v5 YouTube integration */
 .ytcard{border-color:#51404a;background:#211f27}.yt-red{background:#f03e50;color:#fff;border-color:#f03e50}.yt-red:hover{background:#d62e43}.yt-note{color:#b8c3ce;font-size:12px;line-height:1.6}.yt-statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.yt-stat{padding:12px;background:#131c26;border:1px solid #364353;border-radius:10px;min-width:0}.yt-stat small{display:block;font-size:11px;color:#9babbb}.yt-stat strong{font-size:18px;display:block;overflow-wrap:anywhere}.ytvideolist,.ytcommentlist{display:grid;gap:8px;margin-top:12px}.ytvideo{padding:11px;border:1px solid #384651;border-radius:10px;background:#161f29;display:flex;gap:10px;align-items:center}.ytvideo img{width:82px;height:47px;object-fit:cover;border-radius:6px;flex:0 0 auto}.ytvideo .ytmeta{min-width:0;flex:1}.ytvideo .ytmeta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ytvideo small,.ytcomment small{display:block;color:#acb9c5;font-size:11px}.ytvideo a,.ytcard a{color:#a6e9d7}.ytcomment{padding:12px;background:#141f29;border:1px solid #384651;border-radius:10px;overflow-wrap:anywhere}.ytcomment p{white-space:pre-wrap;margin:7px 0;font-size:13px}.ytchart{display:flex;gap:3px;align-items:end;height:90px;margin:12px 0 2px;background:#15212a;padding:8px;border-radius:8px}.ytchart i{display:block;flex:1;min-height:2px;border-radius:3px 3px 0 0;background:#91dccc}.ytstate{padding:10px 12px;background:#11232b;border:1px solid #35535a;border-radius:9px;font-size:12px;margin:9px 0;white-space:pre-wrap}.ytstate.bad{border-color:#88535a;color:#ffb4b4}.ytfilepill{overflow-wrap:anywhere;background:#111c27;border-radius:9px;padding:11px;font-size:12px}.ytform{margin:10px 0}.ytform label{display:block;color:#bed0d9;font-size:12px;margin-bottom:8px}.ytform textarea{width:100%;min-height:90px;resize:vertical;border-radius:9px;padding:10px;border:1px solid #435261;background:#111923;color:#edf2f4;font:inherit;margin:5px 0}.ytdialog{max-width:560px;max-height:90vh;overflow:auto}.yt-upload-status{font-size:12px;color:#c3dfd3;padding:8px 0;white-space:pre-wrap}.ytsetupdetails summary{cursor:pointer;color:#b7dfd7;font-weight:600}.ytsetupdetails{margin:12px 0}.ytdivider{border-top:1px solid #384451;margin:16px 0}.yt-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.yt-metric{font-size:12px;color:#b7c8cf;margin-top:8px}@media(max-width:620px){.yt-statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ytvideo img{width:66px;height:44px}.ytdialog{max-height:96dvh;padding:14px}}
 
-</style><title>CLIPIT AI — Unified Creator Studio</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./mobile-ui.css"><link rel="stylesheet" href="./creator-watch.css?v=6.5-browser-player"><link rel="stylesheet" href="./desktop-ui.css?v=7.0-unified"><link rel="stylesheet" href="./free-footage.css"></head>
+</style><title>CLIPIT AI — Unified Creator Studio</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./mobile-ui.css"><link rel="stylesheet" href="./creator-watch.css?v=6.5-browser-player"><link rel="stylesheet" href="./desktop-ui.css?v=7.0-unified"><link rel="stylesheet" href="./free-footage.css"><link rel="stylesheet" href="./director.css"></head>
 <body>
 <header class="top"><div class="logo"><span class="mark">▶</span><div>AI Clip Studio <small>Phone editor + YouTube Studio • v5.0</small></div></div><button id="helpButton" class="quiet">Guide & help</button></header>
 <main class="wrap">
@@ -35,6 +35,31 @@
 <div class="buttons"><button id="markStart" class="quiet" disabled>Use player as start</button><button id="markEnd" class="quiet" disabled>Use player as end</button><button id="add" class="secondary" disabled>Add custom clip</button></div>
 </section>
 </div>
+<section class="card" id="directorStudio" aria-label="Director research and storyboard">
+ <div class="director-eyebrow">OPTIONAL CREATIVE WORKFLOW · PREVIEW</div>
+ <h2>Director — Research to storyboard</h2>
+ <p class="director-intro">Quick Clip remains the default. Director turns real Creator Watch public video metadata into a starting point for your own idea. The video titles and counts are research references, not automatic video analysis or a promise of popularity.</p>
+ <div class="director-workflow"><div>01 · Research</div><div>02 · Plan shots</div><div>03 · Make your cut</div></div>
+ <div id="directorStatus" role="status" aria-live="polite">No Creator Watch results in this tab yet. Open Creator Watch and refresh uploads, or start from your own topic.</div>
+ <div class="director-actions"><button type="button" id="directorGoWatch" class="secondary">Open Creator Watch</button><button type="button" id="directorGoQuick" class="quiet">Back to Quick Clip</button></div>
+ <h3>01 / Research — public data only</h3>
+ <div id="directorSignals"><p class="director-note">No sample views or invented trend scores. Refresh Creator Watch to see real saved-creator uploads here.</p></div>
+ <h3>02 / Your original idea</h3>
+ <label for="directorTopic" class="fieldlabel">Rewrite the research into a topic you want to explain</label>
+ <input id="directorTopic" type="text" maxlength="180" autocomplete="off" placeholder="e.g. How sunlight makes concrete surfaces feel different">
+ <button type="button" id="directorBuild" class="primary full" disabled>Build Hook → Evidence → Payoff outline</button>
+ <div id="directorPitch" hidden>
+  <h3>Editable production outline</h3>
+  <ol id="directorShots"></ol>
+  <p id="directorEvidence" class="director-note"></p>
+  <div class="director-actions">
+   <button type="button" id="directorGoFootage" class="secondary">Browse licensed Free Footage</button>
+   <button type="button" id="directorImport" class="primary">Open Quick Clip and import a video</button>
+   <button type="button" id="directorDownloadPlan" class="quiet">Download shot plan</button>
+  </div>
+ </div>
+ <p class="director-note">Pexels source videos must be downloaded and checked on Pexels. CLIPIT currently imports and renders one source video per Quick Clip session; combining multiple storyboard shots into one export is a future development stage. No automatic YouTube downloading or publishing happens here.</p>
+</section>
 <section class="card" id="freeFootage" aria-label="Free Footage">
   <div class="footage-eyebrow">SOURCE LIBRARY · FREE TO EDIT</div>
   <div class="footage-intro"><h2>Free Footage</h2><p>Find architectural stock videos on Pexels, download directly from the original source, and create your own edits in CLIPIT. No API account, paid backend, or third-party YouTube downloads.</p></div>
@@ -177,7 +202,7 @@
 <script>window.CLIP_STUDIO_YOUTUBE_CLIENT_ID = '784143642709-o8q9u09eaeene077n54jj0emo3vln3ts.apps.googleusercontent.com';</script>
 <script src="./context_engine.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=7.0-unified" defer></script><script src="./free-footage.js" defer></script><script src="./update-check.js" defer></script>
+<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=7.0-unified" defer></script><script src="./free-footage.js" defer></script><script src="./director.js" defer></script><script src="./update-check.js" defer></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -897,7 +922,7 @@ ytLoadSettings();
 // The update notifier never reloads during a render or YouTube upload, and warns about unsaved work.
 window.ClipitUpdateSafety=()=>({
  busy: Boolean(state.busy || yt.uploading),
- hasUnsavedWork: Boolean(state.file || state.clips.length || state.rendered.length || state.contextData || yt.pending || document.querySelector('dialog[open]'))
+ hasUnsavedWork: Boolean(state.file || state.clips.length || state.rendered.length || state.contextData || yt.pending || window.ClipitDirectorUnsaved?.() || document.querySelector('dialog[open]'))
 });
 
 </script></body></html>
