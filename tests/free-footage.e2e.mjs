@@ -45,6 +45,15 @@ async function runMobile(){
  // Link target validated against researched Pexels search URLs. External page is not scraped.
  const href=await page.locator('#freeFootage .footage-tile a').first().getAttribute('href');
  assert.equal(href,'https://www.pexels.com/search/videos/brutalism%20architecture/');
+ // Exercise the source-opening action; mock Pexels' response to avoid depending
+ // on third-party site availability or performing any download/scrape.
+ await ctx.route('https://www.pexels.com/**', route => route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Pexels source navigation test</title>'}));
+ const opened = page.waitForEvent('popup');
+ await page.locator('#freeFootage .footage-tile a').first().click();
+ const pexelsTab = await opened;
+ await pexelsTab.waitForLoadState('domcontentloaded');
+ assert.equal(pexelsTab.url(),href,'Pexels curated link must open the correct source URL');
+ await pexelsTab.close();
  const videoPage='https://www.pexels.com/video/shadows-on-modern-architectural-wall-40807462/';
  await page.locator('#footageSourceUrl').fill(videoPage);
  await page.locator('#footageSaveSource').click();
@@ -55,6 +64,8 @@ async function runMobile(){
  await picker.setFiles(fixture);
  await page.waitForFunction(()=>document.getElementById('notice').textContent.includes('Video imported successfully'),{timeout:25000});
  assert.equal(await page.locator('body').getAttribute('data-clipit-screen'),'create');
+ const storedSource = await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('clipit:free-footage:v1:')).map(k=>localStorage.getItem(k)));
+ assert(storedSource.includes(videoPage),'Pexels source URL did not persist with the imported file');
  await page.locator('#length').fill('3');
  await page.locator('#count').selectOption('1');
  await page.locator('#auto').click();
