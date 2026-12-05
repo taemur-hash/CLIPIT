@@ -3,11 +3,11 @@
 Free, phone-first video editor with an optional experimental context-analysis stage and YouTube publishing / channel insights.
 
 ## Website
-https://taemur-cell.github.io/CLIPIT/
+https://taemur-hash.github.io/CLIPIT/
 
 ## How to make context-aware Shorts
 1. Use your phone to choose footage that you own or have rights to edit.
-2. For **real Urdu/English transcription and sampled visual captions**, launch the [free Google Colab notebook](https://colab.research.google.com/github/taemur-cell/CLIPIT/blob/main/Cloud_Processing_Colab.ipynb) and put the video in your own Google Drive at `AI-Clip-Studio/INPUT`.
+2. For **real Urdu/English transcription and sampled visual captions**, launch the [free Google Colab notebook](https://colab.research.google.com/github/taemur-hash/CLIPIT/blob/main/Cloud_Processing_Colab.ipynb) and put the video in your own Google Drive at `AI-Clip-Studio/INPUT`.
 3. Run all cells; find `context_analysis.json` in `AI-Clip-Studio/OUTPUT/<run>/` when the analysis finishes.
 4. In the CLIPIT browser app, open the **same video** and import that report in **Context AI — Dialogue + Actions**.
 5. Tap **Create context-aware clip suggestions**. Review/adjust every cut, add captions and save or open the YouTube publish review.
@@ -35,3 +35,13 @@ https://taemur-cell.github.io/CLIPIT/
 - `.github/workflows/validate.yml` — free syntax and scoring smoke tests
 
 **Permissions and copyrights:** Only publish footage you may legally reuse. Cropping, captions, or overlays cannot guarantee protection from copyright claims. No client secret or Google access token belongs in this public repository.
+
+
+## Public YouTube channel connection: launch status
+
+The website already uses one shared Google OAuth web client. Users should never need to configure their own OAuth client ID. **Public OAuth access is not confirmed as enabled**: Google Cloud publishing status cannot be read or changed from GitHub.
+
+To move beyond individual approved testers, the owner must set **Google Auth Platform → Audience → External → In production** for the Google Cloud project that owns the client ID in `index.html`. Publishing is free; a billing method is not required just for this setting. Production removes the test-user whitelist, but until the sensitive YouTube scopes are verified Google may show an unverified-app warning and enforce a lifetime 100-user authorization cap.
+
+For the full verification submission checklist (branding, privacy policy, verified domain, scope explanations, demo recording and test accounts), see [DEPLOY_AND_CONNECT.md](./DEPLOY_AND_CONNECT.md) and [GitHub issue #1](https://github.com/taemur-hash/CLIPIT/issues/1). **Do not mark public OAuth rollout complete until a new non-tester account connects and Google's verification is approved.**
+
