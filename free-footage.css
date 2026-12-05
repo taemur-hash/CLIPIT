@@ -51,3 +51,19 @@
  #freeFootage .footage-tile{grid-template-columns:83px minmax(0,1fr)}
  #freeFootage .footage-tile a{font-size:11px;padding:8px}
 }
+
+/* Keep only the selected screen visible; existing editor/YouTube surfaces are untouched. */
+body.clipit-mobile[data-clipit-screen]:not([data-clipit-screen=footage]) #freeFootage,
+body.clipit-desktop[data-clipit-screen]:not([data-clipit-screen=footage]) #freeFootage{display:none!important}
+body.clipit-mobile[data-clipit-screen=footage] .hero,
+body.clipit-mobile[data-clipit-screen=footage] .layout,
+body.clipit-mobile[data-clipit-screen=footage] #contextStudio,
+body.clipit-mobile[data-clipit-screen=footage] #creatorWatch,
+body.clipit-mobile[data-clipit-screen=footage] .results,
+body.clipit-mobile[data-clipit-screen=footage] #youtubeStudio,
+body.clipit-desktop[data-clipit-screen=footage] .layout,
+body.clipit-desktop[data-clipit-screen=footage] #contextStudio,
+body.clipit-desktop[data-clipit-screen=footage] #creatorWatch,
+body.clipit-desktop[data-clipit-screen=footage] .results,
+body.clipit-desktop[data-clipit-screen=footage] #youtubeStudio{display:none!important}
+#freeFootage [hidden]{display:none!important}
