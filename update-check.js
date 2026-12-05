@@ -5,8 +5,8 @@
   // HEAD bypasses our GET-only service worker cache.
   const WATCH_FILES = [
     'index.html','sw.js','update-check.js',
-    'mobile-ui.js','desktop-ui.js','creator-watch.js','context_engine.js','free-footage.js',
-    'mobile-ui.css','desktop-ui.css','creator-watch.css','free-footage.css',
+    'mobile-ui.js','desktop-ui.js','creator-watch.js','context_engine.js','free-footage.js','director.js',
+    'mobile-ui.css','desktop-ui.css','creator-watch.css','free-footage.css','director.css',
     'preview.html','watch.html','GUIDE.html','PRIVACY.html','manifest.webmanifest'
   ];
   const signatures = new Map();
