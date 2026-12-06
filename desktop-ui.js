@@ -5,8 +5,8 @@
     if (!window.matchMedia('(min-width: 821px)').matches) return;
     const body=document.body;
     body.classList.add('clipit-desktop');
-    const names={create:'Quick Clip',director:'Director',footage:'Free Footage',ai:'Context AI',clips:'Clips',watch:'Creator Watch',youtube:'YouTube Studio'};
-    const descriptions={director:'Research an original topic using Creator Watch metadata; make a storyboard before using Quick Clip.',footage:'Find free Pexels footage and bring downloaded MP4 files into CLIPIT.',create:'Import footage and find your highlights.',ai:'Analyze dialogue and actions using an imported report.',clips:'Review clips, edit overlays, render and export.',watch:'Follow creators and check their latest long uploads.',youtube:'Connect, review and publish to your channel.'};
+    const names={create:'Create',director:'Director',footage:'Free Footage',ai:'Context AI',watch:'Creator Watch',youtube:'YouTube Studio'};
+    const descriptions={director:'Research an original topic using Creator Watch metadata; make a storyboard before using Quick Clip.',footage:'Find free Pexels footage and bring downloaded MP4 files into CLIPIT.',create:'Pick footage, find cuts, preview, edit and save in one workspace.',ai:'Analyze dialogue and actions using an imported report.',clips:'Review clips, edit overlays, render and export.',watch:'Follow creators and check their latest long uploads.',youtube:'Connect, review and publish to your channel.'};
     const top=document.querySelector('.top');
     const brand=top?.querySelector('.logo');
     if(brand)brand.innerHTML='<span class="mark" aria-hidden="true">▶</span><div>CLIPIT <span class="desktop-brand-ai">AI</span><small>UNIFIED CREATOR STUDIO</small></div>';
