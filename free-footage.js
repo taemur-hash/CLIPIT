@@ -91,7 +91,7 @@
       const first = card.firstElementChild;
       if (first) decorateClipRow(first, null, i);
     });
-    document.querySelectorAll('#downloads .downloaditem').forEach((card,i) => {
+    document.querySelectorAll('#downloads .downloaditem, #clipList .downloaditem').forEach((card,i) => {
       const name = card.dataset.clipitClipName || ('CLIPIT_Clip_' + (i+1) + '.mp4');
       decorateRenderedCard(card,name);
     });
