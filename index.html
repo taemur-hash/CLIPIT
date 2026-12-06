@@ -240,6 +240,17 @@ body[data-clipit-screen=create] .primary{background:#baa5ff;color:#151128}
 <dialog id="ytPublishDialog" class="ytdialog" aria-label="Review before publishing to YouTube">
  <div class="dialoghead"><h2>Review YouTube upload</h2><button type="button" id="ytClosePublish" class="quiet">Close</button></div>
  <div class="ytfilepill" id="ytPendingName">No clip selected</div>
+ <div class="ytform" id="ytPrep" style="border:1px solid #414966;border-radius:12px;padding:12px;margin:12px 0">
+ <h3>Publish Ready</h3><video id="ytFinalPreview" controls playsinline preload="metadata" style="max-height:180px;max-width:100%;margin:auto;display:block"></video>
+ <p class="yt-note" id="ytEvidence"></p>
+ <label>Story or topic (optional if clip context exists)<textarea id="ytStory" rows="2" maxlength="1000" placeholder="What actually happens in this clip?"></textarea></label>
+ <button type="button" id="ytPrepare" class="secondary">Generate suggestions and covers</button>
+ <div id="ytIdeas"></div>
+ <label>Suggested tags (comma separated)<input id="ytTags" maxlength="500"></label>
+ <p class="yt-note">Select a cover or leave it unset. Covers are local designs from actual exported frames, not AI-generated imagery.</p>
+ <div id="ytCovers" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+ <p id="ytPrepStatus" class="yt-note" role="status"></p>
+ </div>
  <div class="ytform"><label>Video title (required)<input id="ytTitle" maxlength="100" placeholder="Enter a clear title" required></label>
  <label>Description<textarea id="ytDescription" maxlength="5000" placeholder="Describe the Short and add relevant hashtags"></textarea></label>
  <div class="two"><label>Visibility<select id="ytVisibility"><option value="private" selected>Private (recommended for first test)</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></label>
@@ -802,7 +813,7 @@ function addRendered(result,i){
  const actions=document.createElement('div');actions.className='buttons';
  const makeButton=(label,callback,cls='secondary')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=callback;actions.append(b)};
  makeButton('💾 Save as… choose folder',()=>saveBlobWithPicker(item),'primary');
- makeButton('▶ Publish to YouTube',()=>ytOpenPublish(item.blob,item.name),'yt-red');
+ makeButton('▶ Prepare for YouTube',()=>ytOpenPublish(item.blob,item.name,item),'yt-red');
  makeButton('⬇ Download',()=>downloadBlob(item));
  makeButton('↗ Share / Photos',()=>shareBlob(item),'quiet');
  const status=document.createElement('div');status.className='foot';status.textContent='Tap Save as to choose a folder. If not supported, Download saves through Chrome.';
@@ -896,7 +907,7 @@ function ytClientId(){return String(window.CLIP_STUDIO_YOUTUBE_CLIENT_ID||yt.cli
 function ytReady(){return Boolean(yt.token)&&Date.now()<yt.expiresAt-15000}
 function ytRenderConnection(){
  $('ytRefresh').disabled=!ytReady();$('ytDisconnect').disabled=!yt.token;
- $('ytPublishExternal').disabled=!ytReady()||!yt.external||yt.uploading;
+ $('ytPublishExternal').disabled=!yt.external||yt.uploading;
  $('ytConnect').textContent=ytReady()?'Reconnect / switch channel':'Connect YouTube channel';
  $('ytChannelInfo').textContent=yt.channel?`Connected to: ${yt.channel.snippet?.title||yt.channel.id} (${yt.channel.id})`:'Channel: not connected';
  window.dispatchEvent(new Event('clipit:youtube-state'));
@@ -1024,25 +1035,117 @@ $('ytExternalFile').onchange=e=>{yt.external=e.target.files?.[0]||null;
  $('ytFileInfo').textContent=yt.external?`${yt.external.name} · ${(yt.external.size/1048576).toFixed(1)} MB`:'No external video selected';ytRenderConnection();
 };
 $('ytPublishExternal').onclick=()=>yt.external&&ytOpenPublish(yt.external,yt.external.name);
-function ytOpenPublish(file,name){
- if(!ytReady()){ytStatus('Connect your YouTube channel first. Your edited clip is still safe here.',true);$('youtubeStudio').scrollIntoView({behavior:'smooth'});return}
+
+function ytPrepText(v,n=1000){return Array.from(String(v||'').replace(/\s+/g,' ').trim()).slice(0,n).join('')}
+function ytPrepEvidence(item){
+ const clip=item?.clip;if(!clip)return '';
+ // Imported context is user-supplied, not a verified transcription. Only overlapping lines.
+ const timed=(state.contextData?.transcript||[]).filter(t=>t.end>clip.start&&t.start<clip.end).map(t=>ytPrepText(t.text,160));
+ const captions=(clip.overlays||[]).filter(o=>o.type==='caption'||o.type==='text').map(o=>ytPrepText(o.text,160));
+ return ytPrepText([...new Set([...timed,...captions].filter(Boolean))].join(' '),900);
+}
+function ytPrepSuggest(story){
+ const clean=ytPrepText(story,900);if(!clean)return null;
+ const short=ytPrepText(clean.split(/[.!?。！？]/u).find(x=>x.trim())||clean,68);
+ const words=clean.match(/[\p{L}\p{N}]{4,}/gu)||[];
+ const stop=new Set('this that with from have your there what when then they will were about just into like would could should their them some very'.split(' '));
+ const terms=[...new Set(words.map(w=>w.toLowerCase()).filter(w=>!stop.has(w)))].slice(0,5);
+ const tags=terms.map(x=>ytPrepText(x,35));
+ return {titles:[short,ytPrepText(short+' | Short clip',100),ytPrepText('A closer look: '+short,100)],description:clean+'\n\n'+['#Shorts',...tags.map(t=>'#'+t)].join(' '),tags};
+}
+let ytPrepGeneration=0,ytPrepPreviewUrl='',ytPrepCoverUrls=[];
+function ytPrepClearCovers(){
+ ytPrepCoverUrls.forEach(u=>URL.revokeObjectURL(u));ytPrepCoverUrls=[];
+ $('ytCovers').replaceChildren();if(yt.pending)yt.pending.cover=null;
+}
+function ytInitPrep(){
+ ytPrepGeneration++;ytPrepClearCovers();
+ if(ytPrepPreviewUrl)URL.revokeObjectURL(ytPrepPreviewUrl);
+ ytPrepPreviewUrl=URL.createObjectURL(yt.pending.file);$('ytFinalPreview').src=ytPrepPreviewUrl;
+ const evidence=ytPrepEvidence(yt.pending.item);
+ $('ytStory').value=evidence;$('ytTags').value='';$('ytIdeas').replaceChildren();
+ $('ytEvidence').textContent=evidence?'Using overlapping imported transcript and/or on-screen text. Verify that this describes the actual cut.':'No matching text context. Enter a factual story or topic; CLIPIT will not invent one.';
+ $('ytPrepStatus').textContent='Preparing locally; no upload.';
+ $('ytPrepare').disabled=false;
+ ytGeneratePrep();
+}
+function ytWaitMedia(video,event,action){
+ return new Promise((resolve,reject)=>{
+  const done=()=>{clearTimeout(timer);video.removeEventListener(event,ok);video.removeEventListener('error',bad)};
+  const ok=()=>{done();resolve()};const bad=()=>{done();reject(Error('Cannot decode exported video for cover'))};
+  const timer=setTimeout(()=>{done();reject(Error('Cover frame timed out'))},8000);
+  video.addEventListener(event,ok,{once:true});video.addEventListener('error',bad,{once:true});
+  try{action()}catch(e){done();reject(e)}
+ });
+}
+async function ytMakeCovers(pending,story){
+ const video=document.createElement('video'),url=URL.createObjectURL(pending.file);
+ video.muted=true;video.playsInline=true;video.preload='auto';
+ try{
+  await ytWaitMedia(video,'loadeddata',()=>{video.src=url;video.load()});
+  const duration=Number.isFinite(video.duration)?video.duration:pending.item?.clip?.end-pending.item?.clip?.start;
+  const canvas=document.createElement('canvas');const portrait=video.videoHeight>video.videoWidth;
+  canvas.width=portrait?720:1280;canvas.height=portrait?1280:720;
+  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height,results=[];
+  for(const [i,fraction] of [0.2,0.72].entries()){
+   const time=Number.isFinite(duration)&&duration>0?Math.min(duration*fraction,Math.max(0,duration-.1)):0;
+   if(Math.abs(video.currentTime-time)>.04)await ytWaitMedia(video,'seeked',()=>{video.currentTime=time});
+   const ratio=Math.max(w/video.videoWidth,h/video.videoHeight);
+   ctx.drawImage(video,(w-video.videoWidth*ratio)/2,(h-video.videoHeight*ratio)/2,video.videoWidth*ratio,video.videoHeight*ratio);
+   const g=ctx.createLinearGradient(0,i===0?h*.45:0,0,i===0?h:h*.42);
+   g.addColorStop(0,'transparent');g.addColorStop(1,'rgba(5,9,20,.92)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+   ctx.fillStyle='#baa5ff';ctx.fillRect(w*.06,i===0?h*.70:h*.10,w*.12,8);
+   const text=ytPrepText(story,65);
+   if(text){ctx.font='bold '+Math.round(w*.057)+'px sans-serif';ctx.fillStyle='white';ctx.textBaseline='top';let line='',y=i===0?h*.74:h*.14;for(const word of text.split(' ')){if(line&&ctx.measureText(line+' '+word).width>w*.88){ctx.fillText(line,w*.06,y,w*.88);line=word;y+=w*.067}else line+=(line?' ':'')+word}if(line)ctx.fillText(line,w*.06,y,w*.88)}
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.86));if(!blob||blob.size>2*1024*1024)throw Error('Cover exceeds upload size or cannot be encoded');
+   results.push({blob,label:i===0?'Setup frame':'Later frame',time});
+  }return results;
+ }finally{video.removeAttribute('src');video.load();URL.revokeObjectURL(url)}
+}
+async function ytGeneratePrep(){
+ const pending=yt.pending;if(!pending||yt.uploading)return;
+ const id=++ytPrepGeneration,story=$('ytStory').value;ytPrepClearCovers();$('ytIdeas').replaceChildren();$('ytRights').checked=false;
+ const data=ytPrepSuggest(story);
+ if(data){$('ytTitle').value=data.titles[0];$('ytDescription').value=data.description;$('ytTags').value=data.tags.join(', ');
+ for(const [i,title] of data.titles.entries()){const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent=(i===0?'Suggested: ':'')+title;b.onclick=()=>{$('ytTitle').value=title;$('ytRights').checked=false};$('ytIdeas').append(b)}}
+ else{$('ytPrepStatus').textContent='No narrative text available. Enter a story for metadata suggestions.';$('ytTags').value='';$('ytDescription').value=''}
+ $('ytPrepare').disabled=true;$('ytConfirmUpload').disabled=true;
+ try{
+  const covers=await ytMakeCovers(pending,story);
+  if(id!==ytPrepGeneration||yt.pending!==pending||!$('ytPublishDialog').open)return;
+  const none=document.createElement('button');none.type='button';none.className='quiet';none.textContent='No cover';none.onclick=()=>{pending.cover=null;$('ytRights').checked=false;$('ytPrepStatus').textContent='No cover selected.'};$('ytCovers').append(none);
+  for(const c of covers){const url=URL.createObjectURL(c.blob);ytPrepCoverUrls.push(url);const box=document.createElement('div'),img=document.createElement('img'),b=document.createElement('button'),dl=document.createElement('a');img.src=url;img.alt=c.label;img.style.cssText='width:100%;max-height:180px;object-fit:contain';b.type='button';b.className='secondary';b.textContent='Select '+c.label;b.onclick=()=>{pending.cover=c.blob;$('ytRights').checked=false;$('ytPrepStatus').textContent=c.label+' selected.'};dl.href=url;dl.download='clipit-cover.jpg';dl.textContent='Save cover';box.append(img,b,dl);$('ytCovers').append(box)}
+  $('ytPrepStatus').textContent=data?'Rule-based metadata and two frame-based covers ready. Review for accuracy.':'Two frame-based covers ready. Add story context for narrative metadata.';
+ }catch(e){if(id===ytPrepGeneration)$('ytPrepStatus').textContent='Cover preparation unavailable: '+e.message+'. You can still prepare metadata and upload without a cover.'}
+ finally{if(id===ytPrepGeneration){$('ytPrepare').disabled=false;$('ytConfirmUpload').disabled=false}}
+}
+$('ytPrepare').onclick=ytGeneratePrep;
+$('ytPublishDialog').addEventListener('close',()=>{ytPrepGeneration++;ytPrepClearCovers();$('ytFinalPreview').removeAttribute('src');$('ytFinalPreview').load();if(ytPrepPreviewUrl)URL.revokeObjectURL(ytPrepPreviewUrl);ytPrepPreviewUrl=''});
+for(const key of ['ytTitle','ytDescription','ytTags','ytStory','ytVisibility','ytMadeForKids'])$(key).addEventListener('input',()=>{$('ytRights').checked=false});
+async function ytSetCover(videoId,blob){
+ const response=await fetch('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?uploadType=media&videoId='+encodeURIComponent(videoId),{method:'POST',headers:{Authorization:'Bearer '+yt.token,'Content-Type':blob.type},body:blob});
+ if(!response.ok)throw Error('YouTube rejected cover ('+response.status+')');
+}
+
+function ytOpenPublish(file,name,item=null){
+ if(yt.uploading)return;
  if(!file||file.size<1){ytStatus('Cannot publish an empty file.',true);return}
- yt.pending={file,name};$('ytPendingName').textContent=`Selected: ${name} · ${(file.size/1048576).toFixed(1)} MB`;
+ yt.pending={file,name,item,cover:null};$('ytPendingName').textContent=`Selected: ${name} · ${(file.size/1048576).toFixed(1)} MB`;
  $('ytTitle').value=(name||'My Short').replace(/\.(mp4|webm|mov)$/i,'').replace(/[_-]/g,' ').slice(0,100);
  $('ytDescription').value='';$('ytVisibility').value='private';$('ytMadeForKids').value='';$('ytRights').checked=false;
  $('ytUploadProgress').textContent='Review all details before publishing. Nothing has been uploaded.';
  $('ytUploadResult').replaceChildren();$('ytConfirmUpload').disabled=false;$('ytCancelUpload').hidden=true;
  $('ytPublishDialog').showModal();
+ ytInitPrep();
 }
 async function ytPublishPlannedClip(index){
  if(state.busy||yt.uploading||!state.clips[index])return;
- if(!ytReady()){ytStatus('First connect YouTube in the YouTube Studio panel below. This requires the deployed HTTPS app.',true);$('youtubeStudio').scrollIntoView({behavior:'smooth'});return}
  state.busy=true;refresh();
  try{
   progress(`Rendering clip ${index+1} for YouTube. Keep Chrome open...`);
   const rendered=await capture(state.clips[index],Number($('quality').value),(pct,note)=>progress(`Rendering for YouTube: ${pct}% ${note}`));
   const item=addRendered(rendered,index);progress('Clip ready. Please review the YouTube upload details.');
-  ytOpenPublish(item.blob,item.name);
+  ytOpenPublish(item.blob,item.name,item);
  }catch(e){progress('Cannot prepare the YouTube upload: '+e.message,true)}
  finally{state.busy=false;refresh()}
 }
@@ -1074,19 +1177,25 @@ function ytUploadMultipart(file,metadata,onProgress){
 $('ytConfirmUpload').onclick=async()=>{
  if(yt.uploading)return;
  const file=yt.pending?.file;
+ if(yt.pending?.uploadedId){$('ytUploadProgress').textContent='This video was already uploaded. Manage its cover in YouTube Studio; do not upload again.';return}
+ if(yt.pending?.item && (!state.clips.includes(yt.pending.item.clip)||yt.pending.item.signature!==renderSignature(yt.pending.item.clip))){$('ytUploadProgress').textContent='The cut changed. Render it again before publishing.';return}
  const title=$('ytTitle').value.trim(),description=$('ytDescription').value.trim();
  const visibility=$('ytVisibility').value,audience=$('ytMadeForKids').value;
  if(!file||!file.size){$('ytUploadProgress').textContent='No clip is selected.';return}
- if(!ytReady()){$('ytUploadProgress').textContent='Google connection expired. Close this dialog and reconnect.';return}
+ if(!ytReady()){$('ytUploadProgress').textContent='Connect or reconnect in YouTube Studio before upload. Preparation itself does not require sign-in.';return}
  if(!title||title.length>100){$('ytUploadProgress').textContent='Enter a title between 1 and 100 characters.';return}
  if(!['private','unlisted','public'].includes(visibility)||!['no','yes'].includes(audience)){$('ytUploadProgress').textContent='Choose visibility and whether the video is made for kids.';return}
  if(!$('ytRights').checked){$('ytUploadProgress').textContent='Please confirm that you have permission to publish this footage.';return}
  yt.uploading=true;$('ytConfirmUpload').disabled=true;$('ytCancelUpload').hidden=false;$('ytClosePublish').disabled=true;ytRenderConnection();
- const metadata={snippet:{title,description,categoryId:'22'},status:{privacyStatus:visibility,selfDeclaredMadeForKids:audience==='yes'}};
+ const tags=$('ytTags').value.split(',').map(x=>x.trim()).filter(Boolean);
+ const metadata={snippet:{title,description,categoryId:'22',...(tags.length?{tags}: {})},status:{privacyStatus:visibility,selfDeclaredMadeForKids:audience==='yes'}};
+ const approvedCover=yt.pending.cover;
  try{
   $('ytUploadProgress').textContent='Uploading: 0%. Keep Chrome open and online.';
   const uploaded=await ytUploadMultipart(file,metadata,p=>{$('ytUploadProgress').textContent=`Uploading to YouTube: ${p}%. Keep Chrome open…`});
+  yt.pending.uploadedId=uploaded.id;
   $('ytUploadProgress').textContent='YouTube accepted the upload. Processing on YouTube may continue.';
+  if(approvedCover){try{await ytSetCover(uploaded.id,approvedCover);$('ytUploadProgress').textContent='Video accepted and cover set.'}catch(e){$('ytUploadProgress').textContent='Video accepted, but cover failed: '+e.message+'. Do not re-upload the video; use YouTube Studio.'}}
   const link=document.createElement('a');link.href='https://www.youtube.com/watch?v='+encodeURIComponent(uploaded.id);link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open uploaded video on YouTube';
   $('ytUploadResult').replaceChildren(link);ytStatus(`Uploaded successfully: ${title}. Video ID ${uploaded.id}.`);
   ytRefreshDashboard().catch(()=>{});
