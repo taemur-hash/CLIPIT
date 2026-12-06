@@ -233,7 +233,7 @@ const $=id=>document.getElementById(id);
 const state={file:null,url:null,duration:0,clips:[],busy:false,downloads:[],rendered:[],overlayImages:new Map(),imageUrls:[],contextData:null};
 const preview=$('preview');
 const say=(msg,error=false)=>{const el=$('notice');el.textContent=msg;el.classList.toggle('error',!!error)};
-const progress=(msg,error=false)=>{const el=$('progress');el.textContent=msg;el.classList.toggle('error',!!error)};
+const progress=(msg,error=false)=>{const el=$('progress');el.textContent=msg;el.classList.toggle('error',!!error);const row=document.querySelector('#clipList [data-render-active] .cut-render-status');if(row)row.textContent=msg};
 const fmt=s=>{s=Math.max(0,Math.floor(+s||0));return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
 const parseTime=x=>{let p=String(x).trim().split(':').map(Number);if(!p.length||p.length>3||p.some(v=>!Number.isFinite(v)||v<0))return NaN;return p.reduce((a,b)=>a*60+b,0)};
 const DRAFT_KEY='clipit:create-draft:v1';
@@ -244,10 +244,10 @@ function draftMessage(s){$('draftRecovery').textContent=s}
 function readDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');return d&&d.version===1&&Array.isArray(d.clips)&&d.source?d:null}catch{return null}}
 function persistDraft(){
  if(draftLoading||!state.file||!state.duration)return;
- const images={};for(const [id,img] of state.overlayImages){if(img.src.startsWith('data:'))images[id]=img.src}
+ const images={},used=new Set(state.clips.flatMap(clip=>(clip.overlays||[]).map(layer=>layer.id)));for(const [id,img] of state.overlayImages){if(used.has(id)&&img.src.startsWith('data:'))images[id]=img.src}
  const snapshot={version:1,source:sourceIdentity(state.file),duration:state.duration,clips:state.clips,settings:Object.fromEntries(['platform','length','count','quality','framing'].map(id=>[id,$(id).value])),images,busy:state.busy};
  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(snapshot));draftMessage('Draft decisions saved on this browser. After refresh, reselect the original file to resume.')}
- catch{draftMessage('Draft storage is unavailable or full. Keep this page open; recovery is not guaranteed.')}
+ catch{try{localStorage.setItem(DRAFT_KEY,JSON.stringify({...snapshot,images:{}}));draftMessage('Edit decisions saved, but image files exceed browser storage. Re-add missing images after refresh.')}catch{draftMessage('Draft storage is unavailable or full. Keep this page open; recovery is not guaranteed.')}}
 }
 async function restoreDraft(d){
  if(Math.abs(state.duration-d.duration)>.15)throw Error('The selected video duration differs from the saved draft.');
@@ -293,6 +293,7 @@ function checkCutEnd(){
 }
 $('cutPreviewVideo').addEventListener('timeupdate',()=>{if(previewCut&&$('cutPreviewVideo').currentTime>=previewCut.end-.035)checkCutEnd()});
 $('cutPreviewPlay').onclick=async()=>{const v=$('cutPreviewVideo'),clip=previewCut;if(!clip)return;cancelAnimationFrame(cutFrame);if(!v.paused){v.pause();$('cutPreviewPlay').textContent='Resume cut';return}try{if(v.currentTime>=clip.end-.05||v.currentTime<clip.start)await seek(v,clip.start);await v.play();$('cutPreviewPlay').textContent='Pause cut';checkCutEnd()}catch(e){$('cutPreviewStatus').textContent=e.message}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&previewCut){$('cutPreviewVideo').pause();cancelAnimationFrame(cutFrame);$('cutPreviewPlay').textContent='Resume cut'}});
 $('cutPreviewClose').onclick=closeCutPreview;$('cutPreviewDialog').addEventListener('cancel',e=>{e.preventDefault();closeCutPreview()});
 const secLength=()=>Math.min(60,Math.max(3,Number($('length').value)||30));
 const refresh=()=>{
@@ -326,7 +327,7 @@ const refresh=()=>{
   for(const [label,fn] of [['Trim',()=>{const rawA=prompt('Start (MM:SS or HH:MM:SS)',fmt(clip.start));if(rawA===null)return;const rawB=prompt('End (MM:SS or HH:MM:SS)',fmt(clip.end));if(rawB===null)return;const a=parseTime(rawA),b=parseTime(rawB);if(!validRange(a,b)){say('Invalid clip times.',true);return}clip.start=a;clip.end=b;refresh()}],['Remove',()=>{state.clips.splice(index,1);refresh()}]]){const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent=label;b.disabled=state.busy||!ok;b.onclick=fn;more.append(b)}
   
   window.ClipitFootage?.decorateClipRow(left,clip,index);
-  row.append(summary,actions,advanced);box.append(row);row.dataset.cutIndex=index;
+  const renderStatus=document.createElement('p');renderStatus.className='cut-render-status';renderStatus.setAttribute('role','status');row.append(summary,actions,advanced,renderStatus);box.append(row);row.dataset.cutIndex=index;
   for(const item of state.rendered)if(item.clip===clip&&item.card)row.append(item.card);
  });
  if(ok&&!state.busy)fillThumbnails(thumbs,epoch,state.url);
@@ -595,7 +596,7 @@ function addOverlay(type, extras={}){
  const clip=selectedClip();if(!clip)return;
  const dur=clip.end-clip.start;
  const defaults={id:own(),type,text:type==='emoji'?'✨':type==='caption'?'Add your commentary here':'Your text here',x:.5,y:type==='caption'?.78:type==='text'?.2:.55,size:type==='text'?38:type==='caption'?28:39,color:'#ffffff',bg:'#111827',opacity:1,from:0,to:dur,shape:'rectangle'};
- const l={...defaults,...extras};clip.overlays??=[];clip.overlays.push(l);selectedOverlayId=l.id;renderOverlayPicker();editorMsg(`Added ${type}. Customize it and tap Apply edits.`)
+ const l={...defaults,...extras};clip.overlays??=[];clip.overlays.push(l);selectedOverlayId=l.id;renderOverlayPicker();persistDraft();editorMsg(`Added ${type}. Customize it and tap Apply edits.`)
 }
 $('newText').onclick=()=>addOverlay('text');$('newCaption').onclick=()=>addOverlay('caption');$('newEmoji').onclick=()=>addOverlay('emoji');$('newShape').onclick=()=>addOverlay('shape',{color:'#f4cb71',size:55});
 $('newImage').onclick=()=>$('imageOverlayInput').click();
@@ -625,8 +626,8 @@ bindProp('overlayText',(l,v)=>l.text=v.slice(0,180));bindProp('overlayColor',(l,
 bindProp('overlaySize',(l,v)=>l.size=+v);bindProp('overlayOpacity',(l,v)=>l.opacity=+v/100);bindProp('overlayX',(l,v)=>l.x=+v/100);bindProp('overlayY',(l,v)=>l.y=+v/100);
 bindProp('overlayFrom',(l,v)=>{l.from=clamp(Number(v)||0,0,selectedClip().end-selectedClip().start);if(l.from>l.to)l.to=l.from;$('overlayTo').value=l.to});
 bindProp('overlayTo',(l,v)=>{l.to=clamp(Number(v)||0,0,selectedClip().end-selectedClip().start);if(l.to<l.from)l.from=l.to;$('overlayFrom').value=l.from});
-$('overlayRemove').onclick=()=>{const clip=selectedClip();if(!clip)return;clip.overlays=clip.overlays.filter(x=>x.id!==selectedOverlayId);selectedOverlayId=null;renderOverlayPicker();editorMsg('Element removed.')};
-$('overlayFront').onclick=()=>{const clip=selectedClip(),l=chosenLayer();if(!clip||!l)return;clip.overlays=clip.overlays.filter(x=>x.id!==l.id).concat(l);renderOverlayPicker()};
+$('overlayRemove').onclick=()=>{const clip=selectedClip();if(!clip)return;clip.overlays=clip.overlays.filter(x=>x.id!==selectedOverlayId);selectedOverlayId=null;renderOverlayPicker();persistDraft();editorMsg('Element removed.')};
+$('overlayFront').onclick=()=>{const clip=selectedClip(),l=chosenLayer();if(!clip||!l)return;clip.overlays=clip.overlays.filter(x=>x.id!==l.id).concat(l);renderOverlayPicker();persistDraft()};
 let dragging=false;
 editingCanvas.addEventListener('pointerdown',ev=>{
  const clip=selectedClip();if(!clip)return;const rect=editingCanvas.getBoundingClientRect(),x=(ev.clientX-rect.left)*360/rect.width,y=(ev.clientY-rect.top)*640/rect.height,ctx=editingCanvas.getContext('2d');
@@ -640,7 +641,7 @@ editingCanvas.addEventListener('pointerdown',ev=>{
 editingCanvas.addEventListener('pointermove',ev=>{
  if(!dragging)return;const l=chosenLayer();if(!l)return;const rect=editingCanvas.getBoundingClientRect();l.x=clamp((ev.clientX-rect.left)/rect.width,.05,.95);l.y=clamp((ev.clientY-rect.top)/rect.height,.05,.95);$('overlayX').value=Math.round(l.x*100);$('overlayY').value=Math.round(l.y*100);
 });
-for(const evName of ['pointerup','pointercancel','lostpointercapture'])editingCanvas.addEventListener(evName,()=>dragging=false);
+for(const evName of ['pointerup','pointercancel','lostpointercapture'])editingCanvas.addEventListener(evName,()=>{dragging=false;persistDraft()});
 // --- End creative layer editor ---
 
 async function capture(clip,width,onUpdate){
@@ -767,11 +768,11 @@ function setupSaveAll(){
 }
 async function renderOne(index){
  if(state.busy||!state.file||!state.clips[index])return;
- state.busy=true;refresh();
+ state.busy=true;refresh();const row=document.querySelector('[data-cut-index="'+index+'"]');if(row)row.dataset.renderActive='true';
  try{progress('Rendering clip '+(index+1)+'…');const result=await capture(state.clips[index],Number($('quality').value),(pct,note)=>progress('Rendering clip '+(index+1)+': '+pct+'%'+note));
   for(const item of [...state.rendered])if(item.clip===state.clips[index]){URL.revokeObjectURL(item.url);item.card?.remove();state.rendered=state.rendered.filter(x=>x!==item);state.downloads=state.downloads.filter(x=>x!==item.url)}
   addRendered(result,index);progress('Clip '+(index+1)+' ready. Review and download on its card.');
- }catch(e){progress('Render stopped: '+e.message,true)}finally{state.busy=false;refresh()}
+ }catch(e){progress('Render stopped: '+e.message,true);say('Render stopped: '+e.message,true)}finally{state.busy=false;refresh();const card=document.querySelector('[data-cut-index="'+index+'"]');if(card)card.querySelector('.cut-render-status').textContent=$('progress').textContent}
 }
 async function savePlannedClip(index){
  if(state.busy||!state.file||!state.clips[index])return;
