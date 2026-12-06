@@ -1,0 +1,44 @@
+name: CLIPIT pinned editor preview checks
+on:
+  push:
+    branches: [preview/mobile-editor-pinned]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pinned-editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html=Path('index.html').read_text()
+          Path('/tmp/clipit-editor.js').write_text(html[html.rfind('<script>')+8:html.rfind('</script>')])
+          PY
+          node --check /tmp/clipit-editor.js
+          node --check tests/pinned-editor.e2e.mjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Generate original test footage
+        run: |
+          mkdir -p tests/fixtures tests/artifacts
+          ffmpeg -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=15 -t 8 -c:v libx264 -pix_fmt yuv420p -preset ultrafast -movflags +faststart tests/fixtures/editor-original.mp4
+      - name: Check pinned preview and inspector
+        run: node tests/pinned-editor.e2e.mjs
+      - name: Store screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pinned-editor-preview
+          path: tests/artifacts/
+          if-no-files-found: warn
