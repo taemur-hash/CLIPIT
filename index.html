@@ -17,6 +17,9 @@ body[data-clipit-screen=create] .mobile-workflow,body[data-clipit-screen=create]
 body[data-clipit-screen=create] .hero{padding:16px 0 8px;min-height:0}
 body[data-clipit-screen=create] .hero .hero-tags,body[data-clipit-screen=create] .hero .eyebrow{display:none}
 body[data-clipit-screen=create] .layout{grid-template-columns:1fr}
+body[data-clipit-screen=create] .results[hidden],#createCutControls[hidden],#renderSettings[hidden]{display:none!important}
+body.clipit-mobile .mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+body[data-clipit-screen=create] #clipList .cut-summary .footage-provenance{overflow-wrap:anywhere}
 body[data-clipit-screen=create] .primary{background:#baa5ff;color:#151128}
 #clipList .clip{display:block;padding:14px;min-width:0}
 #clipList .cut-summary{display:flex;gap:12px;align-items:center;min-width:0}
@@ -296,10 +299,12 @@ const refresh=()=>{
  const ok=!!state.file&&Number.isFinite(state.duration)&&state.duration>0;
  const epoch=++thumbnailEpoch, thumbs=[];
  $('source').disabled=state.busy||draftLoading;
+ for(const id of ['platform','length','count','quality','framing'])$(id).disabled=state.busy||draftLoading;
  $('createCutControls').hidden=!ok;
- document.querySelector('.results').hidden=!state.clips.length&&!ok;
+ document.querySelector('.results').hidden=!state.clips.length&&!state.busy;
  $('renderSettings').hidden=!state.clips.length;
- if(!draftLoading)pruneRenders();
+ $('progress').hidden=false;
+ if(!draftLoading)pruneRenders();if(state.rendered.length<2)$('downloads').querySelector('.save-all')?.remove();
  persistDraft();
  const contextButton=$('contextMake');if(contextButton)contextButton.disabled=!ok||!state.contextData||state.busy;
  ['auto','add','markStart','markEnd'].forEach(id=>$(id).disabled=!ok||state.busy);
@@ -318,7 +323,7 @@ const refresh=()=>{
   button('Preview',()=>openCutPreview(index));button('Edit',()=>openEditor(index));button('Render clip',()=>renderOne(index),'primary');
   const advanced=document.createElement('details');const advancedLabel=document.createElement('summary');advancedLabel.textContent='More options';advanced.append(advancedLabel);
   const more=document.createElement('div');more.className='clipactions';advanced.append(more);
-  for(const [label,fn] of [['Trim',()=>{const a=parseTime(prompt('Start (MM:SS or HH:MM:SS)',fmt(clip.start))??'invalid'),b=parseTime(prompt('End (MM:SS or HH:MM:SS)',fmt(clip.end))??'invalid');if(!validRange(a,b)){say('Invalid clip times.',true);return}clip.start=a;clip.end=b;refresh()}],['Remove',()=>{state.clips.splice(index,1);refresh()}]]){const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent=label;b.disabled=state.busy||!ok;b.onclick=fn;more.append(b)}
+  for(const [label,fn] of [['Trim',()=>{const rawA=prompt('Start (MM:SS or HH:MM:SS)',fmt(clip.start));if(rawA===null)return;const rawB=prompt('End (MM:SS or HH:MM:SS)',fmt(clip.end));if(rawB===null)return;const a=parseTime(rawA),b=parseTime(rawB);if(!validRange(a,b)){say('Invalid clip times.',true);return}clip.start=a;clip.end=b;refresh()}],['Remove',()=>{state.clips.splice(index,1);refresh()}]]){const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent=label;b.disabled=state.busy||!ok;b.onclick=fn;more.append(b)}
   
   window.ClipitFootage?.decorateClipRow(left,clip,index);
   row.append(summary,actions,advanced);box.append(row);row.dataset.cutIndex=index;
@@ -389,7 +394,7 @@ async function visualSamples(){
    if(last){let sum=0;for(let j=0;j<reduced.length;j+=3)sum+=Math.abs(reduced[j]-last[j]);scores.push({time:t,score:sum})}
    last=reduced;
   }catch(e){/* ignore a sample if the decoder cannot seek to a frame */}
-  progress(`Finding visual activity: ${Math.round(i/n*100)}%`);
+  progress(`Finding visual activity: ${Math.round(i/n*100)}%`);say(`Finding clips: ${Math.round(i/n*100)}%`);
  }
  }finally{video.pause();video.removeAttribute('src');video.load()}
  return scores;
@@ -1028,6 +1033,7 @@ if(recoveredDraft){state.clips=recoveredDraft.clips;draftMessage('Saved draft fo
 for(const id of ['platform','length','count','quality','framing'])$(id).addEventListener('change',()=>{if(state.file&&!state.busy)refresh()});
 $('editorDialog').addEventListener('input',persistDraft);
 window.addEventListener('pagehide',persistDraft);
+window.addEventListener('beforeunload',persistDraft);
 window.ClipitUpdateSafety=()=>({
  busy: Boolean(state.busy || yt.uploading),
  hasUnsavedWork: Boolean(state.file || state.clips.length || state.rendered.length || state.contextData || yt.pending || window.ClipitDirectorUnsaved?.() || document.querySelector('dialog[open]'))
