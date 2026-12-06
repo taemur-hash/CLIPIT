@@ -10,7 +10,30 @@
 /* v5 YouTube integration */
 .ytcard{border-color:#51404a;background:#211f27}.yt-red{background:#f03e50;color:#fff;border-color:#f03e50}.yt-red:hover{background:#d62e43}.yt-note{color:#b8c3ce;font-size:12px;line-height:1.6}.yt-statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.yt-stat{padding:12px;background:#131c26;border:1px solid #364353;border-radius:10px;min-width:0}.yt-stat small{display:block;font-size:11px;color:#9babbb}.yt-stat strong{font-size:18px;display:block;overflow-wrap:anywhere}.ytvideolist,.ytcommentlist{display:grid;gap:8px;margin-top:12px}.ytvideo{padding:11px;border:1px solid #384651;border-radius:10px;background:#161f29;display:flex;gap:10px;align-items:center}.ytvideo img{width:82px;height:47px;object-fit:cover;border-radius:6px;flex:0 0 auto}.ytvideo .ytmeta{min-width:0;flex:1}.ytvideo .ytmeta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ytvideo small,.ytcomment small{display:block;color:#acb9c5;font-size:11px}.ytvideo a,.ytcard a{color:#a6e9d7}.ytcomment{padding:12px;background:#141f29;border:1px solid #384651;border-radius:10px;overflow-wrap:anywhere}.ytcomment p{white-space:pre-wrap;margin:7px 0;font-size:13px}.ytchart{display:flex;gap:3px;align-items:end;height:90px;margin:12px 0 2px;background:#15212a;padding:8px;border-radius:8px}.ytchart i{display:block;flex:1;min-height:2px;border-radius:3px 3px 0 0;background:#91dccc}.ytstate{padding:10px 12px;background:#11232b;border:1px solid #35535a;border-radius:9px;font-size:12px;margin:9px 0;white-space:pre-wrap}.ytstate.bad{border-color:#88535a;color:#ffb4b4}.ytfilepill{overflow-wrap:anywhere;background:#111c27;border-radius:9px;padding:11px;font-size:12px}.ytform{margin:10px 0}.ytform label{display:block;color:#bed0d9;font-size:12px;margin-bottom:8px}.ytform textarea{width:100%;min-height:90px;resize:vertical;border-radius:9px;padding:10px;border:1px solid #435261;background:#111923;color:#edf2f4;font:inherit;margin:5px 0}.ytdialog{max-width:560px;max-height:90vh;overflow:auto}.yt-upload-status{font-size:12px;color:#c3dfd3;padding:8px 0;white-space:pre-wrap}.ytsetupdetails summary{cursor:pointer;color:#b7dfd7;font-weight:600}.ytsetupdetails{margin:12px 0}.ytdivider{border-top:1px solid #384451;margin:16px 0}.yt-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.yt-metric{font-size:12px;color:#b7c8cf;margin-top:8px}@media(max-width:620px){.yt-statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ytvideo img{width:66px;height:44px}.ytdialog{max-height:96dvh;padding:14px}}
 
-</style><title>CLIPIT AI — Unified Creator Studio</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./mobile-ui.css"><link rel="stylesheet" href="./creator-watch.css?v=6.5-browser-player"><link rel="stylesheet" href="./desktop-ui.css?v=7.0-unified"></head>
+</style><title>CLIPIT AI — Unified Creator Studio</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./mobile-ui.css"><link rel="stylesheet" href="./creator-watch.css?v=6.5-browser-player"><link rel="stylesheet" href="./desktop-ui.css?v=7.0-unified"><link rel="stylesheet" href="./free-footage.css"><link rel="stylesheet" href="./director.css"><style>
+/* Stage 1: single Create workspace; other sections remain isolated. */
+body.clipit-mobile[data-clipit-screen=create] .results,body.clipit-desktop[data-clipit-screen=create] .results{display:block}
+body[data-clipit-screen=create] .mobile-workflow,body[data-clipit-screen=create] .mobile-shortcuts,body[data-clipit-screen=create] .mobile-status{display:none}
+body[data-clipit-screen=create] .hero{padding:16px 0 8px;min-height:0}
+body[data-clipit-screen=create] .hero .hero-tags,body[data-clipit-screen=create] .hero .eyebrow{display:none}
+body[data-clipit-screen=create] .layout{grid-template-columns:1fr}
+body[data-clipit-screen=create] .results[hidden],#createCutControls[hidden],#renderSettings[hidden]{display:none!important}
+body.clipit-mobile .mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+body[data-clipit-screen=create] #clipList .cut-summary .footage-provenance{overflow-wrap:anywhere}
+body[data-clipit-screen=create] .primary{background:#baa5ff;color:#151128}
+#clipList .clip{display:block;padding:14px;min-width:0}
+#clipList .cut-summary{display:flex;gap:12px;align-items:center;min-width:0}
+#clipList .cut-thumb{width:108px;aspect-ratio:16/9;object-fit:cover;background:#101629;border-radius:9px;flex:none}
+#clipList .clipactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#clipList .clipactions button{min-height:44px}
+#clipList .downloaditem{margin-top:12px;min-width:0}
+#clipList .downloaditem video{max-height:55vh}
+#cutPreviewDialog{width:min(92vw,460px);max-height:90vh;padding:16px;color:#e9e7f6;background:#10162a;border:1px solid #48516a;border-radius:18px}
+#cutPreviewVideo{width:100%;max-height:60vh;background:#070a12;object-fit:contain}
+#draftRecovery{font-size:13px;line-height:1.6;color:#c8baff;margin:8px 0}
+#renderSettings{margin:12px 0}
+#renderSettings summary{cursor:pointer}
+</style></head>
 <body>
 <header class="top"><div class="logo"><span class="mark">▶</span><div>AI Clip Studio <small>Phone editor + YouTube Studio • v5.0</small></div></div><button id="helpButton" class="quiet">Guide & help</button></header>
 <main class="wrap">
@@ -19,22 +42,77 @@
 <div class="layout">
 <section class="card">
 <div class="cardhead"><h2>1. Choose your source</h2><span class="tiny">Gallery • Files • Google Photos*</span></div>
-<label class="upload" id="uploadZone" for="source"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18v3h18v-3M12 16V3m-5 5 5-5 5 5"/></svg><strong>Select video from phone</strong><small>Tap here and choose an MP4 or other supported video</small><input type="file" id="source" accept="video/*"></label>
+<label class="upload" id="uploadZone" for="source"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18v3h18v-3M12 16V3m-5 5 5-5 5 5"/></svg><strong>Pick video</strong><small>Tap here and choose an MP4 or other supported video</small><input type="file" id="source" accept="video/*"></label>
 <div id="notice" class="notice" role="status">No video selected. Choose one above.</div>
 <video id="preview" playsinline controls preload="metadata" class="preview" hidden></video>
-<div id="metadata" class="metadata"></div>
+<div id="metadata" class="metadata"></div><div id="draftRecovery" role="status"></div>
 <p class="foot">*Google Photos may appear in Android's system picker. If it doesn't, open Google Photos and download or share the video to Files first.</p>
 </section>
-<section class="card">
+<section class="card" id="createCutControls" hidden>
 <div class="cardhead"><h2>2. Make clips</h2><span id="duraBadge" class="tiny">Waiting for video</span></div>
 <label class="fieldlabel" for="platform">Platform / suggested duration</label><select id="platform"><option value="instagram">Instagram Reels · 30 s starting point</option><option value="tiktok">TikTok · 40 s starting point</option><option value="youtube">YouTube Shorts · 45 s starting point</option><option value="custom">Custom · choose duration</option></select>
 <div class="two"><label>Clip length (seconds)<input type="number" min="3" max="60" value="30" id="length" inputmode="numeric"></label><label>How many?<select id="count"><option>1</option><option selected>3</option><option>5</option></select></label></div>
-<button id="auto" class="primary full" disabled>Find automatic clip suggestions</button><div class="helper">Looks for visual activity/scene changes. It doesn't understand spoken Urdu or English, humor, or copyright permission. You can adjust every clip.</div>
+<button id="auto" class="primary full" disabled>Find clips</button><div class="helper">Looks for visual activity/scene changes. It doesn't understand spoken Urdu or English, humor, or copyright permission. You can adjust every clip.</div>
 <div class="separator"></div><h3>Or select a precise moment</h3>
 <div class="two"><label>Start (MM:SS)<input id="start" type="text" value="00:00" inputmode="text"></label><label>End (MM:SS)<input id="end" type="text" value="00:10" inputmode="text"></label></div>
 <div class="buttons"><button id="markStart" class="quiet" disabled>Use player as start</button><button id="markEnd" class="quiet" disabled>Use player as end</button><button id="add" class="secondary" disabled>Add custom clip</button></div>
 </section>
 </div>
+<section class="card" id="directorStudio" aria-label="Director research and storyboard">
+ <div class="director-eyebrow">OPTIONAL CREATIVE WORKFLOW · PREVIEW</div>
+ <h2>Director — Custom video ideas</h2>
+ <p class="director-intro">Quick Clip remains the default. Director creates three original editorial prompts from real Creator Watch public video metadata. Titles and counts are research references, not automatic video analysis or a promise of popularity.</p>
+ <div class="director-workflow"><div>01 · Research</div><div>02 · Plan shots</div><div>03 · Make your cut</div></div>
+ <div id="directorStatus" role="status" aria-live="polite">No Creator Watch results in this tab yet. Open Creator Watch and refresh uploads, or start from your own topic.</div>
+ <div class="director-actions"><button type="button" id="directorGoWatch" class="secondary">Open Creator Watch</button><button type="button" id="directorGoQuick" class="quiet">Back to Quick Clip</button></div>
+ <h3>01 / Research — public data only</h3>
+ <div id="directorSignals"><p class="director-note">Refresh Creator Watch to receive three ideas based on saved-creator uploads. No sample views or invented trend scores.</p></div>
+ <h3>02 / Your original idea</h3>
+ <label for="directorTopic" class="fieldlabel">Choose an idea or enter your own topic</label>
+ <input id="directorTopic" type="text" maxlength="180" autocomplete="off" placeholder="e.g. How sunlight makes concrete surfaces feel different">
+ <button type="button" id="directorBuild" class="primary full" disabled>Build Hook → Evidence → Payoff outline</button>
+ <div id="directorPitch" hidden>
+  <h3>Editable production outline</h3>
+  <ol id="directorShots"></ol>
+  <p id="directorEvidence" class="director-note"></p>
+  <div class="director-actions">
+   <button type="button" id="directorGoFootage" class="secondary">Browse licensed Free Footage</button>
+   <button type="button" id="directorImport" class="primary">Open Quick Clip and import a video</button>
+   <button type="button" id="directorDownloadPlan" class="quiet">Download shot plan</button>
+  </div>
+ </div>
+ <p class="director-note">Pexels source videos must be downloaded and checked on Pexels. CLIPIT currently imports and renders one source video per Quick Clip session; combining multiple storyboard shots into one export is a future development stage. No automatic YouTube downloading or publishing happens here.</p>
+</section>
+<section class="card" id="freeFootage" aria-label="Free Footage">
+  <div class="footage-eyebrow">SOURCE LIBRARY · FREE TO EDIT</div>
+  <div class="footage-intro"><h2>Free Footage</h2><p>Find architectural stock videos on Pexels, download directly from the original source, and create your own edits in CLIPIT. No API account, paid backend, or third-party YouTube downloads.</p></div>
+  <div class="footage-grid" aria-label="Pexels stock video searches">
+    <article class="footage-tile"><div class="footage-art art-brutal" aria-hidden="true"></div><h3>Brutalism</h3><p>Monumental forms, heavy masses, raw architecture.</p><a href="https://www.pexels.com/search/videos/brutalism%20architecture/" target="_blank" rel="noopener noreferrer">Explore on Pexels ↗</a></article>
+    <article class="footage-tile"><div class="footage-art art-shadow" aria-hidden="true"></div><h3>Concrete &amp; Shadows</h3><p>Sunlight, deep contrast and architectural surfaces.</p><a href="https://www.pexels.com/search/videos/architectural%20concrete/" target="_blank" rel="noopener noreferrer">Explore on Pexels ↗</a></article>
+    <article class="footage-tile"><div class="footage-art art-build" aria-hidden="true"></div><h3>Construction</h3><p>Job sites, material textures, building processes.</p><a href="https://www.pexels.com/search/videos/construction/" target="_blank" rel="noopener noreferrer">Explore on Pexels ↗</a></article>
+    <article class="footage-tile"><div class="footage-art art-interior" aria-hidden="true"></div><h3>Interiors</h3><p>Spaces, furnishings, details and walk-through shots.</p><a href="https://www.pexels.com/search/videos/interior%20design/" target="_blank" rel="noopener noreferrer">Explore on Pexels ↗</a></article>
+  </div>
+  <div class="footage-flow">
+    <h3>From Pexels to your next Short</h3>
+    <ol class="footage-steps">
+      <li><strong>Explore:</strong> tap a collection above. Pexels opens in a new browser tab.</li>
+      <li><strong>Download:</strong> open a specific video page, review its license, and download an MP4 from Pexels.</li>
+      <li><strong>Import:</strong> return to the CLIPIT tab, tap below, then choose the file from Android <b>Files → Downloads</b> or your desktop Downloads folder.</li>
+      <li><strong>Create:</strong> use the existing automatic clip suggestions, editor and Download controls. You decide if and where to publish.</li>
+    </ol>
+    <button type="button" class="primary full footage-import" id="footageImportFile">↓ Import downloaded MP4 into CLIPIT</button>
+    <label class="footage-url-label" for="footageSourceUrl">Keep the original source URL with this clip</label>
+    <input id="footageSourceUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.pexels.com/video/your-video-123456/">
+    <p class="helper">Copy the URL from the individual Pexels video page, not the search results. Save it before or after importing; CLIPIT associates it with the selected file locally.</p>
+    <div class="footage-source-actions">
+      <button type="button" class="secondary" id="footageSaveSource">Save source with clip</button>
+      <a id="footageOpenSource" href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer" hidden>Revisit source ↗</a>
+      <button type="button" class="quiet" id="footageClearSource" hidden>Clear saved source</button>
+    </div>
+    <div id="footageSourceStatus" role="status">Download a video from Pexels, choose the file, then save its individual source page URL. We keep that record in this browser and offer a .txt source note with exported clips.</div>
+  </div>
+  <p class="footage-disclaimer">Pexels permits free editing and social-media use, but check the <a href="https://www.pexels.com/license/" target="_blank" rel="noopener noreferrer">current Pexels license</a> and each video's content before publishing. Credit is appreciated but not required. Avoid redistribution of unaltered stock, misleading endorsements, and problematic uses of recognizable people or brands. Your source URL is stored on this device, not embedded inside MP4 files.</p>
+</section>
 <section class="card" id="contextStudio">
  <div class="cardhead"><h2>3. Context AI — Dialogue + Actions</h2><span class="tiny">Urdu • English • Visual evidence</span></div>
  <p class="helper">For contextual highlights, first analyze the source in the optional free Colab notebook, then import its <code>context_analysis.json</code> here. You may also import an SRT/VTT subtitle file for dialogue-only scoring. The browser does <b>not</b> send your video to an AI server automatically.</p>
@@ -74,9 +152,9 @@
  </div>
  <p class="watch-legal">This pilot reads YouTube metadata only. It does not record, download or analyze creators' YouTube videos. To make clip drafts, manually import footage you own or have permission to edit, then use CLIPIT's existing clip tools. Your creator selections are stored on this phone for the connected channel.</p>
 </section>
-<section class="card results"><div class="cardhead"><h2>4. Review, customize & generate</h2><span id="clipCount" class="tiny">0 clips</span></div><div id="clipList" class="cliplist"><div class="empty">Your proposed clips will appear here after you choose a video.</div></div>
-<div class="two settings"><label>Resolution<select id="quality"><option value="360">Light • 360 × 640 (OPPO)</option><option value="540" selected>Balanced • 540 × 960</option><option value="720">High • 720 × 1280 (Pixel 7)</option></select></label><label>Framing<select id="framing"><option value="fit" selected>Fit whole picture</option><option value="fill">Center crop to 9:16</option></select></label></div>
-<button class="primary full" id="generate" disabled>Generate all clips with edits</button>
+<section class="card results" hidden><div class="cardhead"><h2>4. Review, customize & generate</h2><span id="clipCount" class="tiny">0 clips</span></div><div id="clipList" class="cliplist"><div class="empty">Your proposed clips will appear here after you choose a video.</div></div>
+<details id="renderSettings"><summary>Advanced export settings</summary><div class="two settings"><label>Resolution<select id="quality"><option value="360">Light • 360 × 640 (OPPO)</option><option value="540" selected>Balanced • 540 × 960</option><option value="720">High • 720 × 1280 (Pixel 7)</option></select></label><label>Framing<select id="framing"><option value="fit" selected>Fit whole picture</option><option value="fill">Center crop to 9:16</option></select></label></div></details>
+<button class="primary full" id="generate" disabled>Render all clips</button>
 <div id="progress" class="progress" aria-live="polite">Choose a video and make a clip first.</div><div id="downloads" class="downloads"></div>
 <p class="foot"><b>Save location:</b> Once clips are generated, tap <b>Save as… choose folder</b> to pick a name and location using Android's file picker. Or tap <b>Download</b> for Chrome Downloads; <b>Share / Photos</b> opens Android sharing. You must tap a save action after rendering. The web app cannot browse private phone folders by itself.</p><p class="foot">On Android Chrome, video recording is real-time. A 20-second clip takes about 20 seconds to render. Keep this page open. Files normally save in Downloads; MP4 is used only if supported, otherwise WebM. Free browser processing may struggle with very large videos.</p>
 </section>
@@ -127,6 +205,7 @@
 </dialog>
 
 </main>
+<dialog id="cutPreviewDialog" aria-label="Preview selected cut"><div class="dialoghead"><h2 id="cutPreviewTitle">Preview clip</h2><button type="button" id="cutPreviewClose" class="quiet">Close</button></div><video id="cutPreviewVideo" playsinline preload="auto"></video><p id="cutPreviewStatus" role="status"></p><button type="button" id="cutPreviewPlay" class="primary full">Play cut</button></dialog>
 <dialog id="editorDialog" aria-label="Edit selected short">
 <div class="dialoghead"><div><h2 id="editorTitle">Edit short</h2><p class="tiny">Drag an element on the video to reposition it. Text and stickers will be saved inside the clip.</p></div><button type="button" id="editorClose" class="quiet">Done</button></div>
 <div class="editor-layout"><div class="editor-stage"><canvas id="editorCanvas" width="360" height="640" aria-label="Video preview with added text and overlays"></canvas><video id="editorVideo" playsinline preload="auto" class="source-for-canvas"></video><div class="editor-play"><button id="editorPlay" class="primary" type="button">▶ Play preview</button><span id="editorClock">00:00 / 00:00</span></div><input type="range" min="0" max="100" value="0" step="0.05" id="editorSeek" aria-label="Preview playback position"><p class="tiny">This preview is 9:16, matching the exported video. Drag an element directly on it.</p></div>
@@ -147,19 +226,87 @@
 <script>window.CLIP_STUDIO_YOUTUBE_CLIENT_ID = '784143642709-o8q9u09eaeene077n54jj0emo3vln3ts.apps.googleusercontent.com';</script>
 <script src="./context_engine.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=7.0-unified" defer></script><script src="./update-check.js" defer></script>
+<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=7.0-unified" defer></script><script src="./free-footage.js" defer></script><script src="./director.js" defer></script><script src="./update-check.js" defer></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const state={file:null,url:null,duration:0,clips:[],busy:false,downloads:[],rendered:[],overlayImages:new Map(),imageUrls:[],contextData:null};
 const preview=$('preview');
 const say=(msg,error=false)=>{const el=$('notice');el.textContent=msg;el.classList.toggle('error',!!error)};
-const progress=(msg,error=false)=>{const el=$('progress');el.textContent=msg;el.classList.toggle('error',!!error)};
+const progress=(msg,error=false)=>{const el=$('progress');el.textContent=msg;el.classList.toggle('error',!!error);const row=document.querySelector('#clipList [data-render-active] .cut-render-status');if(row)row.textContent=msg};
 const fmt=s=>{s=Math.max(0,Math.floor(+s||0));return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
 const parseTime=x=>{let p=String(x).trim().split(':').map(Number);if(!p.length||p.length>3||p.some(v=>!Number.isFinite(v)||v<0))return NaN;return p.reduce((a,b)=>a*60+b,0)};
+const DRAFT_KEY='clipit:create-draft:v1';
+let recoveredDraft=null, draftLoading=false, thumbnailEpoch=0;
+const sourceIdentity=f=>({name:f.name,size:f.size,lastModified:f.lastModified});
+const matchesSource=(a,b)=>!!a&&!!b&&a.name===b.name&&a.size===b.size&&a.lastModified===b.lastModified;
+function draftMessage(s){$('draftRecovery').textContent=s}
+function readDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');return d&&d.version===1&&Array.isArray(d.clips)&&d.source?d:null}catch{return null}}
+function persistDraft(){
+ if(draftLoading||!state.file||!state.duration)return;
+ const images={},used=new Set(state.clips.flatMap(clip=>(clip.overlays||[]).map(layer=>layer.id)));for(const [id,img] of state.overlayImages){if(used.has(id)&&img.src.startsWith('data:'))images[id]=img.src}
+ const snapshot={version:1,source:sourceIdentity(state.file),duration:state.duration,clips:state.clips,settings:Object.fromEntries(['platform','length','count','quality','framing'].map(id=>[id,$(id).value])),images,busy:state.busy};
+ try{localStorage.setItem(DRAFT_KEY,JSON.stringify(snapshot));draftMessage('Draft decisions saved on this browser. After refresh, reselect the original file to resume.')}
+ catch{try{localStorage.setItem(DRAFT_KEY,JSON.stringify({...snapshot,images:{}}));draftMessage('Edit decisions saved, but image files exceed browser storage. Re-add missing images after refresh.')}catch{draftMessage('Draft storage is unavailable or full. Keep this page open; recovery is not guaranteed.')}}
+}
+async function restoreDraft(d){
+ if(Math.abs(state.duration-d.duration)>.15)throw Error('The selected video duration differs from the saved draft.');
+ for(const id of ['platform','length','count','quality','framing'])if(d.settings?.[id]!=null)$(id).value=d.settings[id];
+ state.clips=d.clips.filter(x=>validRange(x.start,x.end));
+ let missing=0;
+ for(const clip of state.clips)for(const layer of clip.overlays||[])if(layer.type==='image'&&!state.overlayImages.has(layer.id)){
+  const src=d.images?.[layer.id];if(!src){missing++;continue}
+  try{const img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=src});state.overlayImages.set(layer.id,img)}catch{missing++}
+ }
+ if(missing){say('Recovered edit decisions, but '+missing+' image overlay(s) could not be restored. Replace or remove them before rendering.',true)}
+ else say('Draft recovered. Review your saved cuts and render again if needed.');
+ progress(d.busy?'Previous processing was interrupted. Your edit decisions are restored; render again.':'Recovered draft — rendered video files are not stored across refresh.');
+}
+function renderSignature(clip){return JSON.stringify([clip,$('quality').value,$('framing').value])}
+function pruneRenders(){
+ for(const item of [...state.rendered])if(!state.clips.includes(item.clip)||item.signature!==renderSignature(item.clip)){
+  URL.revokeObjectURL(item.url);item.card?.remove();state.rendered=state.rendered.filter(x=>x!==item);state.downloads=state.downloads.filter(x=>x!==item.url);
+ }
+}
+async function fillThumbnails(entries,epoch,url){
+ if(!entries.length||!url)return;
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;
+ try{await readyVideo(v,url);const canvas=document.createElement('canvas');canvas.width=192;canvas.height=108;
+  for(const [clip,img] of entries){if(epoch!==thumbnailEpoch||url!==state.url)return;try{await seek(v,clip.start+Math.min(.5,(clip.end-clip.start)/2));if(epoch!==thumbnailEpoch)return;const ctx=canvas.getContext('2d');ctx.fillStyle='#080c16';ctx.fillRect(0,0,192,108);const scale=Math.min(192/v.videoWidth,108/v.videoHeight);ctx.drawImage(v,(192-v.videoWidth*scale)/2,(108-v.videoHeight*scale)/2,v.videoWidth*scale,v.videoHeight*scale);img.src=canvas.toDataURL('image/jpeg',.75)}catch{}}
+ }catch{}finally{v.pause();v.removeAttribute('src');v.load()}
+}
+let previewCut=null, cutFrame=0;
+function closeCutPreview(){const v=$('cutPreviewVideo');v.pause();cancelAnimationFrame(cutFrame);previewCut=null;v.removeAttribute('src');v.load();if($('cutPreviewDialog').open)$('cutPreviewDialog').close()}
+async function openCutPreview(index){
+ const clip=state.clips[index];if(!clip||!state.url||state.busy)return;
+ closeCutPreview();preview.pause();
+ const v=$('cutPreviewVideo'), dialog=$('cutPreviewDialog');previewCut=clip;
+ $('cutPreviewTitle').textContent='Preview Clip '+(index+1);$('cutPreviewStatus').textContent='Loading cut…';$('cutPreviewPlay').disabled=true;
+ dialog.showModal();
+ try{await readyVideo(v,state.url);await seek(v,clip.start);if(previewCut!==clip||!dialog.open)return;$('cutPreviewPlay').disabled=false;$('cutPreviewPlay').textContent='Play cut';$('cutPreviewStatus').textContent=fmt(clip.start)+' → '+fmt(clip.end)+' · original footage';}
+ catch(e){if(dialog.open)$('cutPreviewStatus').textContent=e.message}
+}
+function checkCutEnd(){
+ const v=$('cutPreviewVideo'),clip=previewCut;if(!clip)return;
+ if(v.currentTime>=clip.end-.035||v.ended){v.pause();$('cutPreviewPlay').textContent='Replay cut';$('cutPreviewStatus').textContent='Cut finished · '+fmt(clip.start)+' → '+fmt(clip.end);return}
+ if(!v.paused)cutFrame=requestAnimationFrame(checkCutEnd)
+}
+$('cutPreviewVideo').addEventListener('timeupdate',()=>{if(previewCut&&$('cutPreviewVideo').currentTime>=previewCut.end-.035)checkCutEnd()});
+$('cutPreviewPlay').onclick=async()=>{const v=$('cutPreviewVideo'),clip=previewCut;if(!clip)return;cancelAnimationFrame(cutFrame);if(!v.paused){v.pause();$('cutPreviewPlay').textContent='Resume cut';return}try{if(v.currentTime>=clip.end-.05||v.currentTime<clip.start)await seek(v,clip.start);await v.play();$('cutPreviewPlay').textContent='Pause cut';checkCutEnd()}catch(e){$('cutPreviewStatus').textContent=e.message}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&previewCut){$('cutPreviewVideo').pause();cancelAnimationFrame(cutFrame);$('cutPreviewPlay').textContent='Resume cut'}});
+$('cutPreviewClose').onclick=closeCutPreview;$('cutPreviewDialog').addEventListener('cancel',e=>{e.preventDefault();closeCutPreview()});
 const secLength=()=>Math.min(60,Math.max(3,Number($('length').value)||30));
 const refresh=()=>{
  const ok=!!state.file&&Number.isFinite(state.duration)&&state.duration>0;
+ const epoch=++thumbnailEpoch, thumbs=[];
+ $('source').disabled=state.busy||draftLoading;
+ for(const id of ['platform','length','count','quality','framing'])$(id).disabled=state.busy||draftLoading;
+ $('createCutControls').hidden=!ok;
+ document.querySelector('.results').hidden=!state.clips.length&&!state.busy;
+ $('renderSettings').hidden=!state.clips.length;
+ $('progress').hidden=false;
+ if(!draftLoading)pruneRenders();if(state.rendered.length<2)$('downloads').querySelector('.save-all')?.remove();
+ persistDraft();
  const contextButton=$('contextMake');if(contextButton)contextButton.disabled=!ok||!state.contextData||state.busy;
  ['auto','add','markStart','markEnd'].forEach(id=>$(id).disabled=!ok||state.busy);
  $('generate').disabled=!ok||!state.clips.length||state.busy;
@@ -170,11 +317,20 @@ const refresh=()=>{
   const row=document.createElement('div');row.className='clip';
   const left=document.createElement('div');const title=document.createElement('strong');title.textContent=`Clip ${index+1} · ${clip.kind==='custom'?'Your selection':clip.kind==='context'?'Context suggestion':'Visual suggestion'}`;
   const times=document.createElement('small');times.textContent=`${fmt(clip.start)} → ${fmt(clip.end)} · ${(clip.end-clip.start).toFixed(1)} sec`;
+  const summary=document.createElement('div');summary.className='cut-summary';const img=document.createElement('img');img.className='cut-thumb';img.alt='Clip '+(index+1)+' frame';summary.append(img,left);thumbs.push([clip,img]);
   left.append(title,times);if(clip.reason){const why=document.createElement('small');why.textContent='Why: '+clip.reason;left.append(why)}
   const actions=document.createElement('div');actions.className='clipactions';
-  for(const [label,fn] of [['Preview',()=>{preview.currentTime=clip.start;preview.play().catch(()=>{});preview.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{if(preview.currentTime>=clip.end)preview.pause()},Math.max(0,clip.end-clip.start)*1000)}],['Edit video',()=>openEditor(index)],['Save clip',()=>savePlannedClip(index)],['▶ Publish',()=>ytPublishPlannedClip(index)],['Trim',()=>{const start=prompt('Start (MM:SS or HH:MM:SS)',fmt(clip.start));if(start===null)return;const end=prompt('End (MM:SS or HH:MM:SS)',fmt(clip.end));if(end===null)return;const a=parseTime(start),b=parseTime(end);if(!validRange(a,b)){say('Invalid clip times. They must be inside the source video.',true);return}clip.start=a;clip.end=b;refresh()}],['Remove',()=>{state.clips.splice(index,1);refresh()}]]){const b=document.createElement('button');b.className=label==='▶ Publish'?'yt-red':'quiet';b.textContent=label;b.disabled=state.busy;b.onclick=fn;actions.append(b)}
-  row.append(left,actions);box.append(row);
+  const button=(label,fn,cls='quiet')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.disabled=state.busy||!ok;b.onclick=fn;actions.append(b)};
+  button('Preview',()=>openCutPreview(index));button('Edit',()=>openEditor(index));button('Render clip',()=>renderOne(index),'primary');
+  const advanced=document.createElement('details');const advancedLabel=document.createElement('summary');advancedLabel.textContent='More options';advanced.append(advancedLabel);
+  const more=document.createElement('div');more.className='clipactions';advanced.append(more);
+  for(const [label,fn] of [['Trim',()=>{const rawA=prompt('Start (MM:SS or HH:MM:SS)',fmt(clip.start));if(rawA===null)return;const rawB=prompt('End (MM:SS or HH:MM:SS)',fmt(clip.end));if(rawB===null)return;const a=parseTime(rawA),b=parseTime(rawB);if(!validRange(a,b)){say('Invalid clip times.',true);return}clip.start=a;clip.end=b;refresh()}],['Remove',()=>{state.clips.splice(index,1);refresh()}]]){const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent=label;b.disabled=state.busy||!ok;b.onclick=fn;more.append(b)}
+  
+  window.ClipitFootage?.decorateClipRow(left,clip,index);
+  const renderStatus=document.createElement('p');renderStatus.className='cut-render-status';renderStatus.setAttribute('role','status');row.append(summary,actions,advanced,renderStatus);box.append(row);row.dataset.cutIndex=index;
+  for(const item of state.rendered)if(item.clip===clip&&item.card)row.append(item.card);
  });
+ if(ok&&!state.busy)fillThumbnails(thumbs,epoch,state.url);
 };
 const validRange=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>a&&b<=state.duration+.05;
 function loadMedia(file){return new Promise((resolve,reject)=>{
@@ -189,7 +345,7 @@ function loadMedia(file){return new Promise((resolve,reject)=>{
  const bad=()=>{cleanup();reject(Error('This video format cannot be decoded by Chrome. Try an MP4 (H.264/AAC).'))};
  preview.addEventListener('loadedmetadata',good,{once:true});preview.addEventListener('error',bad,{once:true});
  })}
-$('source').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{await loadMedia(file)}catch(err){say(err.message,true);state.file=null;state.duration=0;refresh()}finally{e.target.value=''}});
+$('source').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file||state.busy||draftLoading)return;const d=recoveredDraft;const same=d&&matchesSource(d.source,sourceIdentity(file));if(d&&!same&&!confirm('This is not the saved source. Start a new draft and discard the previous edit decisions?')){e.target.value='';return}draftLoading=true;try{await loadMedia(file);if(same)await restoreDraft(d);recoveredDraft=null;}catch(err){say(err.message,true);state.file=null;state.duration=0;state.clips=d?.clips||[];}finally{draftLoading=false;e.target.value='';refresh()}});
 $('platform').addEventListener('change',()=>{const map={instagram:30,tiktok:40,youtube:45};const n=map[$('platform').value];if(n)$('length').value=n});
 $('markStart').onclick=()=>$('start').value=fmt(preview.currentTime);
 $('markEnd').onclick=()=>$('end').value=fmt(preview.currentTime);
@@ -239,7 +395,7 @@ async function visualSamples(){
    if(last){let sum=0;for(let j=0;j<reduced.length;j+=3)sum+=Math.abs(reduced[j]-last[j]);scores.push({time:t,score:sum})}
    last=reduced;
   }catch(e){/* ignore a sample if the decoder cannot seek to a frame */}
-  progress(`Finding visual activity: ${Math.round(i/n*100)}%`);
+  progress(`Finding visual activity: ${Math.round(i/n*100)}%`);say(`Finding clips: ${Math.round(i/n*100)}%`);
  }
  }finally{video.pause();video.removeAttribute('src');video.load()}
  return scores;
@@ -440,17 +596,17 @@ function addOverlay(type, extras={}){
  const clip=selectedClip();if(!clip)return;
  const dur=clip.end-clip.start;
  const defaults={id:own(),type,text:type==='emoji'?'✨':type==='caption'?'Add your commentary here':'Your text here',x:.5,y:type==='caption'?.78:type==='text'?.2:.55,size:type==='text'?38:type==='caption'?28:39,color:'#ffffff',bg:'#111827',opacity:1,from:0,to:dur,shape:'rectangle'};
- const l={...defaults,...extras};clip.overlays??=[];clip.overlays.push(l);selectedOverlayId=l.id;renderOverlayPicker();editorMsg(`Added ${type}. Customize it and tap Apply edits.`)
+ const l={...defaults,...extras};clip.overlays??=[];clip.overlays.push(l);selectedOverlayId=l.id;renderOverlayPicker();persistDraft();editorMsg(`Added ${type}. Customize it and tap Apply edits.`)
 }
 $('newText').onclick=()=>addOverlay('text');$('newCaption').onclick=()=>addOverlay('caption');$('newEmoji').onclick=()=>addOverlay('emoji');$('newShape').onclick=()=>addOverlay('shape',{color:'#f4cb71',size:55});
 $('newImage').onclick=()=>$('imageOverlayInput').click();
 $('imageOverlayInput').onchange=async evt=>{
  const file=evt.target.files?.[0];evt.target.value='';if(!file)return;
  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>12*1024*1024){editorMsg('Select a PNG, JPEG, WebP or GIF smaller than 12 MB.',true);return}
- const url=URL.createObjectURL(file),img=new Image();
- try{await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(Error('Cannot decode image'));img.src=url});
-  addOverlay('image',{size:60,text:file.name});const layer=chosenLayer();state.overlayImages.set(layer.id,img);state.imageUrls.push(url);
- }catch(e){URL.revokeObjectURL(url);editorMsg(e.message,true)}
+ const img=new Image();let url='';
+ try{url=await new Promise((res,rej)=>{const reader=new FileReader();reader.onload=()=>res(reader.result);reader.onerror=()=>rej(Error('Cannot read image'));reader.readAsDataURL(file)});await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(Error('Cannot decode image'));img.src=url});
+  addOverlay('image',{size:60,text:file.name});const layer=chosenLayer();state.overlayImages.set(layer.id,img);persistDraft();
+ }catch(e){editorMsg(e.message,true)}
 };
 function renderOverlayPicker(){
  const sel=$('overlayPicker');sel.replaceChildren();const opt=document.createElement('option');opt.value='';opt.textContent='Tap an element to select it';sel.append(opt);
@@ -470,8 +626,8 @@ bindProp('overlayText',(l,v)=>l.text=v.slice(0,180));bindProp('overlayColor',(l,
 bindProp('overlaySize',(l,v)=>l.size=+v);bindProp('overlayOpacity',(l,v)=>l.opacity=+v/100);bindProp('overlayX',(l,v)=>l.x=+v/100);bindProp('overlayY',(l,v)=>l.y=+v/100);
 bindProp('overlayFrom',(l,v)=>{l.from=clamp(Number(v)||0,0,selectedClip().end-selectedClip().start);if(l.from>l.to)l.to=l.from;$('overlayTo').value=l.to});
 bindProp('overlayTo',(l,v)=>{l.to=clamp(Number(v)||0,0,selectedClip().end-selectedClip().start);if(l.to<l.from)l.from=l.to;$('overlayFrom').value=l.from});
-$('overlayRemove').onclick=()=>{const clip=selectedClip();if(!clip)return;clip.overlays=clip.overlays.filter(x=>x.id!==selectedOverlayId);selectedOverlayId=null;renderOverlayPicker();editorMsg('Element removed.')};
-$('overlayFront').onclick=()=>{const clip=selectedClip(),l=chosenLayer();if(!clip||!l)return;clip.overlays=clip.overlays.filter(x=>x.id!==l.id).concat(l);renderOverlayPicker()};
+$('overlayRemove').onclick=()=>{const clip=selectedClip();if(!clip)return;clip.overlays=clip.overlays.filter(x=>x.id!==selectedOverlayId);selectedOverlayId=null;renderOverlayPicker();persistDraft();editorMsg('Element removed.')};
+$('overlayFront').onclick=()=>{const clip=selectedClip(),l=chosenLayer();if(!clip||!l)return;clip.overlays=clip.overlays.filter(x=>x.id!==l.id).concat(l);renderOverlayPicker();persistDraft()};
 let dragging=false;
 editingCanvas.addEventListener('pointerdown',ev=>{
  const clip=selectedClip();if(!clip)return;const rect=editingCanvas.getBoundingClientRect(),x=(ev.clientX-rect.left)*360/rect.width,y=(ev.clientY-rect.top)*640/rect.height,ctx=editingCanvas.getContext('2d');
@@ -485,10 +641,11 @@ editingCanvas.addEventListener('pointerdown',ev=>{
 editingCanvas.addEventListener('pointermove',ev=>{
  if(!dragging)return;const l=chosenLayer();if(!l)return;const rect=editingCanvas.getBoundingClientRect();l.x=clamp((ev.clientX-rect.left)/rect.width,.05,.95);l.y=clamp((ev.clientY-rect.top)/rect.height,.05,.95);$('overlayX').value=Math.round(l.x*100);$('overlayY').value=Math.round(l.y*100);
 });
-for(const evName of ['pointerup','pointercancel','lostpointercapture'])editingCanvas.addEventListener(evName,()=>dragging=false);
+for(const evName of ['pointerup','pointercancel','lostpointercapture'])editingCanvas.addEventListener(evName,()=>{dragging=false;persistDraft()});
 // --- End creative layer editor ---
 
 async function capture(clip,width,onUpdate){
+ if((clip.overlays||[]).some(l=>l.type==='image'&&!state.overlayImages.has(l.id)))throw Error('An image overlay is missing. Replace or remove it in Edit before rendering.');
  if(!HTMLCanvasElement.prototype.captureStream)throw Error('Browser does not support video capture. Try Chrome.');
  const mime=mimeChoice();if(!mime)throw Error('No supported video recording format on this phone.');
  const video=document.createElement('video');video.playsInline=true;video.preload='auto';video.muted=false;
@@ -535,7 +692,7 @@ async function capture(clip,width,onUpdate){
 function clearRendered(){
  for(const url of state.downloads)URL.revokeObjectURL(url);
  state.downloads=[];state.rendered=[];
- const box=$('downloads');if(box)box.replaceChildren();
+ const box=$('downloads');if(box)box.replaceChildren();document.querySelectorAll('#clipList .downloaditem').forEach(el=>el.remove());
 }
 function fileName(i,ext){return `AI_Clip_Studio_${String(i+1).padStart(2,'0')}.${ext}`}
 function typeConfig(ext){return ext==='mp4'?{description:'MP4 video',accept:{'video/mp4':['.mp4']}}:{description:'WebM video',accept:{'video/webm':['.webm']}}}
@@ -572,7 +729,7 @@ function shareBlob(item){
 }
 function addRendered(result,i){
  const {blob,ext}=result,url=URL.createObjectURL(blob),name=fileName(i,ext);
- const item={blob,ext,url,name};state.downloads.push(url);state.rendered.push(item);
+ const item={blob,ext,url,name,clip:state.clips[i],signature:renderSignature(state.clips[i])};state.downloads.push(url);state.rendered.push(item);
  const card=document.createElement('div');card.className='downloaditem';
  const title=document.createElement('strong');title.textContent=`Clip ${i+1} ready · ${ext.toUpperCase()} · ${(blob.size/1048576).toFixed(1)} MB`;
  const video=document.createElement('video');video.src=url;video.controls=true;video.playsInline=true;video.preload='metadata';video.style.cssText='width:100%;max-width:300px;display:block;margin:10px 0;border-radius:9px;background:#000';
@@ -583,13 +740,13 @@ function addRendered(result,i){
  makeButton('⬇ Download',()=>downloadBlob(item));
  makeButton('↗ Share / Photos',()=>shareBlob(item),'quiet');
  const status=document.createElement('div');status.className='foot';status.textContent='Tap Save as to choose a folder. If not supported, Download saves through Chrome.';
- card.append(title,video,actions,status);$('downloads').append(card);
+ card.append(title,video,actions,status);item.card=card;window.ClipitFootage?.decorateRenderedCard(card,name);(document.querySelector('[data-cut-index="'+i+'"]')||$('downloads')).append(card);
  return item;
 }
 function setupSaveAll(){
  if(state.rendered.length<2)return;
  const b=document.createElement('button');b.type='button';b.className='secondary full';b.textContent='💾 Save all clips to one folder';
- $('downloads').prepend(b);
+ $('downloads').querySelector('.save-all')?.remove();b.classList.add('save-all');$('downloads').prepend(b);
  b.onclick=()=>{
   if(typeof window.showDirectoryPicker!=='function'||!window.isSecureContext){
    progress('Selecting a folder for all files is not supported in this browser. Use Save as on each clip.');return;
@@ -608,6 +765,14 @@ function setupSaveAll(){
    progress('Could not save all files: '+err.message,true);
   });
  };
+}
+async function renderOne(index){
+ if(state.busy||!state.file||!state.clips[index])return;
+ state.busy=true;refresh();const row=document.querySelector('[data-cut-index="'+index+'"]');if(row)row.dataset.renderActive='true';
+ try{progress('Rendering clip '+(index+1)+'…');const result=await capture(state.clips[index],Number($('quality').value),(pct,note)=>progress('Rendering clip '+(index+1)+': '+pct+'%'+note));
+  for(const item of [...state.rendered])if(item.clip===state.clips[index]){URL.revokeObjectURL(item.url);item.card?.remove();state.rendered=state.rendered.filter(x=>x!==item);state.downloads=state.downloads.filter(x=>x!==item.url)}
+  addRendered(result,index);progress('Clip '+(index+1)+' ready. Review and download on its card.');
+ }catch(e){progress('Render stopped: '+e.message,true);say('Render stopped: '+e.message,true)}finally{state.busy=false;refresh();const card=document.querySelector('[data-cut-index="'+index+'"]');if(card)card.querySelector('.cut-render-status').textContent=$('progress').textContent}
 }
 async function savePlannedClip(index){
  if(state.busy||!state.file||!state.clips[index])return;
@@ -864,9 +1029,15 @@ $('ytConfirmUpload').onclick=async()=>{
 };
 ytLoadSettings();
 // The update notifier never reloads during a render or YouTube upload, and warns about unsaved work.
+recoveredDraft=readDraft();
+if(recoveredDraft){state.clips=recoveredDraft.clips;draftMessage('Saved draft found: '+recoveredDraft.source.name+'. Pick the same original video to recover '+state.clips.length+' cut(s).');refresh()}
+for(const id of ['platform','length','count','quality','framing'])$(id).addEventListener('change',()=>{if(state.file&&!state.busy)refresh()});
+$('editorDialog').addEventListener('input',persistDraft);
+window.addEventListener('pagehide',persistDraft);
+window.addEventListener('beforeunload',persistDraft);
 window.ClipitUpdateSafety=()=>({
  busy: Boolean(state.busy || yt.uploading),
- hasUnsavedWork: Boolean(state.file || state.clips.length || state.rendered.length || state.contextData || yt.pending || document.querySelector('dialog[open]'))
+ hasUnsavedWork: Boolean(state.file || state.clips.length || state.rendered.length || state.contextData || yt.pending || window.ClipitDirectorUnsaved?.() || document.querySelector('dialog[open]'))
 });
 
 </script></body></html>

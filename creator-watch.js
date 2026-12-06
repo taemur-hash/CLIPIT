@@ -136,6 +136,7 @@
         favorites = [];
         seen = {};
         videosBox.replaceChildren();
+        root.dispatchEvent(new CustomEvent('clipit:watch-results',{detail:{videos:[]}}));
         if (ownerId) {
           readSaved(ownerId);
           message('Connected. Import subscriptions and select up to 3 creators.');
@@ -159,6 +160,7 @@
         remove.onclick = () => {
           favorites = favorites.filter(x=>x.id!==f.id);
           save(); renderFavorites(); renderSubscriptions(); updateButtons();
+          root.dispatchEvent(new CustomEvent('clipit:watch-results',{detail:{videos:[]}}));
           videosBox.replaceChildren(); last.textContent = 'Refresh uploads to update the feed.';
         };
         row.append(title, remove); favBox.append(row);
@@ -180,6 +182,7 @@
         add.onclick = () => {
           if (favorites.length>=3 || favorites.some(x=>x.id===s.id)) return;
           favorites.push({id:s.id,title:s.title}); save();
+          root.dispatchEvent(new CustomEvent('clipit:watch-results',{detail:{videos:[]}}));
           renderFavorites(); renderSubscriptions(); updateButtons();
         };
         row.append(name, add); subsBox.append(row);
@@ -217,7 +220,9 @@
     }
     async function refreshVideos() {
       if (!connected() || busy || !favorites.length) return;
+      const refreshOwner=ownerId, refreshToken=yt.token, refreshCreators=favorites.map(f=>f.id).join(',');
       busy=true; updateButtons(); message('Checking the recent uploads for your saved creators...');
+      root.dispatchEvent(new CustomEvent('clipit:watch-results',{detail:{videos:[]}}));
       try {
         const chan = await ytApi(ytURL('https://www.googleapis.com/youtube/v3/channels',{
           part:'contentDetails', id:favorites.map(f=>f.id).join(',')
@@ -241,10 +246,12 @@
           published: v.snippet?.publishedAt || '',
           duration: parseDuration(v.contentDetails?.duration),
           views: formatViewCount(v.statistics?.viewCount),
+          viewsRaw: v.statistics?.viewCount != null && Number.isSafeInteger(Number(v.statistics.viewCount)) && Number(v.statistics.viewCount)>=0 ? Number(v.statistics.viewCount) : null,
           thumbnailUrls: thumbnailCandidates(v.snippet?.thumbnails),
           live: v.snippet?.liveBroadcastContent
         })).filter(v=>v.duration>=600 && v.live!=='live' && v.live!=='upcoming')
           .sort((a,b)=>Date.parse(b.published)-Date.parse(a.published)).slice(0,24);
+        if (!connected() || ownerId!==refreshOwner || yt.token!==refreshToken || favorites.map(f=>f.id).join(',')!==refreshCreators) return;
         const previous = {...seen};
         videosBox.replaceChildren();
         if (!results.length) videosBox.append(ui('p','watch-muted','No videos longer than 10 minutes were found among the latest 10 uploads per creator.'));
@@ -296,6 +303,11 @@
           const old = Array.isArray(seen[u.id]) ? seen[u.id] : [];
           seen[u.id] = [...new Set([...u.videos,...old])].slice(0,60);
         });
+        // Deliver public YouTube metadata to the optional Director, without persisting it or implying trends.
+        root.dispatchEvent(new CustomEvent('clipit:watch-results',{detail:{videos:results.map(v=>({
+          id:v.id,title:v.title,published:v.published,viewCount:v.viewsRaw,
+          creator:favorites.find(f=>f.id===v.owner)?.title || 'Creator'
+        }))}}));
         save(); last.textContent='Last checked: '+new Date().toLocaleString();
         const newItems=results.filter(v=>Array.isArray(previous[v.owner])&&!previous[v.owner].includes(v.id)).length;
         message(results.length+' eligible long videos found'+(newItems?' · '+newItems+' new since last check':'')+'. Import a permitted source file to draft clips.');

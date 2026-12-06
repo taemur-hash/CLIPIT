@@ -1,0 +1,45 @@
+name: CLIPIT Stage 1 Create preview checks
+on:
+  push:
+    branches: [preview/stage-1-create]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          for f in mobile-ui.js desktop-ui.js free-footage.js update-check.js creator-watch.js director.js sw.js tests/stage1-create.e2e.mjs; do node --check "$f"; done
+          python - <<'PY'
+          from pathlib import Path
+          html=Path('index.html').read_text()
+          Path('/tmp/clipit-inline.js').write_text(html[html.rfind('<script>')+8:html.rfind('</script>')])
+          PY
+          node --check /tmp/clipit-inline.js
+          node tests/director-ideas.test.mjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Generate original test footage
+        run: |
+          mkdir -p tests/fixtures tests/artifacts
+          ffmpeg -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=15 -f lavfi -i sine=frequency=440:sample_rate=44100 -t 125 -c:v libx264 -pix_fmt yuv420p -preset ultrafast -c:a aac -movflags +faststart tests/fixtures/stage1-original.mp4
+      - name: Stage 1 browser acceptance checks
+        run: node tests/stage1-create.e2e.mjs
+      - name: Store test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-create-preview
+          path: tests/artifacts/
+          if-no-files-found: warn
