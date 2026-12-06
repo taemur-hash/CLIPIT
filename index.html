@@ -33,6 +33,52 @@ body[data-clipit-screen=create] .primary{background:#baa5ff;color:#151128}
 #draftRecovery{font-size:13px;line-height:1.6;color:#c8baff;margin:8px 0}
 #renderSettings{margin:12px 0}
 #renderSettings summary{cursor:pointer}
+/* Keep the preview and playback fixed; scroll only the inspector. */
+#editorDialog[open]{display:flex;flex-direction:column;overflow:hidden;height:min(820px,93dvh);max-height:93dvh}
+#editorDialog .dialoghead{flex:none;position:static;align-items:center;padding:0 0 8px;margin:0 0 8px;border-bottom:1px solid #30364e}
+#editorDialog .dialoghead h2{font-size:16px;line-height:1.3}
+#editorDialog .dialoghead .tiny,#editorDialog .editor-stage>.tiny{display:none}
+#editorDialog #editorClose,#editorDialog #editorDone{background:#baa5ff;color:#171128;min-height:42px}
+#editorDialog .editor-layout{flex:1;min-height:0;align-items:stretch;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px}
+#editorDialog .editor-stage{width:100%;max-width:320px;margin:0 auto;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#editorDialog #editorCanvas{width:auto;height:auto;max-width:100%;max-height:min(63dvh,550px);aspect-ratio:9/16;object-fit:contain;flex:none;border-color:#50546d}
+#editorDialog .editor-play{width:100%;max-width:320px;margin:0;gap:8px}
+#editorDialog #editorPlay{min-height:36px;padding:6px 10px}
+#editorDialog #editorSeek{width:100%;max-width:320px;margin:0;height:22px;flex:none}
+#editorDialog .editor-panel{min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:#10162a;border:1px solid #303951;border-radius:14px;padding:0}
+#editorDialog .editor-inspector-head{flex:none;padding:8px 10px 5px}
+#editorDialog .editor-tabbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#editorDialog .editor-tabbar button{min-height:38px;padding:6px 4px;font-size:12px;white-space:nowrap;color:#bdc6dc;background:#202940;border:1px solid #38445e;border-radius:9px}
+#editorDialog .editor-tabbar button[aria-pressed=true]{background:#baa5ff;color:#171128;border-color:#baa5ff;font-weight:750}
+#editorDialog .editor-layer-select{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;margin:7px 0 0}
+#editorDialog .editor-layer-select select{min-width:0;max-width:100%;margin:0;padding:6px 8px;font-size:13px;min-height:36px}
+#editorDialog .editor-inspector-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:6px 10px 14px;scrollbar-width:thin}
+#editorDialog .editor-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:4px 0 8px}
+#editorDialog .editor-tools button{width:100%;min-width:0;min-height:44px;padding:6px;font-size:12px;line-height:1.2}
+#editorDialog .editor-mini-grid{margin:7px 0;gap:9px}
+#editorDialog .editor-mini-grid input{margin-top:3px}
+#editorDialog .editor-mini-grid input[type=range]{height:32px;margin:2px 0 0}
+#editorDialog .editor-mini-grid input[type=color]{height:38px}
+#editorDialog .editor-panel textarea{min-height:44px;height:60px;resize:vertical;font-size:16px}
+#editorDialog .editor-panel input[type=number]{font-size:16px}
+#editorDialog #editorMessage{margin:7px 0;font-size:12px;padding:8px}
+#editorDialog #editorDone{width:100%}
+#editorDialog [hidden]{display:none!important}
+@media(max-width:820px){
+ body.clipit-mobile #editorDialog[open]{position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:var(--editor-viewport,100dvh);max-height:var(--editor-viewport,100dvh);padding:8px 10px max(8px,env(safe-area-inset-bottom));overflow:hidden;border:0;border-radius:0}
+ body.clipit-mobile #editorDialog .dialoghead{position:static;top:auto;padding:0 0 7px;margin:0 0 7px;align-items:center}
+ body.clipit-mobile #editorDialog .dialoghead h2{font-size:15px;line-height:1.25}
+ body.clipit-mobile #editorDialog .editor-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:7px}
+ body.clipit-mobile #editorDialog .editor-stage{width:100%;max-width:none;justify-content:flex-start;gap:3px}
+ body.clipit-mobile #editorDialog #editorCanvas{max-height:calc(var(--editor-viewport,100dvh)*.40);max-width:100%;width:auto;height:auto;object-fit:contain}
+ body.clipit-mobile #editorDialog .editor-play,body.clipit-mobile #editorDialog #editorSeek{width:min(100%,320px);max-width:none}
+ body.clipit-mobile #editorDialog .editor-panel{width:100%;padding:0}
+ body.clipit-mobile #editorDialog .editor-tools button{min-width:0;min-height:44px}
+}
+@media(max-width:820px) and (orientation:landscape) and (max-height:520px){
+ body.clipit-mobile #editorDialog .editor-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr)}
+ body.clipit-mobile #editorDialog #editorCanvas{max-height:calc(var(--editor-viewport,100dvh) - 122px)}
+}
 </style></head>
 <body>
 <header class="top"><div class="logo"><span class="mark">▶</span><div>AI Clip Studio <small>Phone editor + YouTube Studio • v5.0</small></div></div><button id="helpButton" class="quiet">Guide & help</button></header>
@@ -209,18 +255,18 @@ body[data-clipit-screen=create] .primary{background:#baa5ff;color:#151128}
 <dialog id="editorDialog" aria-label="Edit selected short">
 <div class="dialoghead"><div><h2 id="editorTitle">Edit short</h2><p class="tiny">Drag an element on the video to reposition it. Text and stickers will be saved inside the clip.</p></div><button type="button" id="editorClose" class="quiet">Done</button></div>
 <div class="editor-layout"><div class="editor-stage"><canvas id="editorCanvas" width="360" height="640" aria-label="Video preview with added text and overlays"></canvas><video id="editorVideo" playsinline preload="auto" class="source-for-canvas"></video><div class="editor-play"><button id="editorPlay" class="primary" type="button">▶ Play preview</button><span id="editorClock">00:00 / 00:00</span></div><input type="range" min="0" max="100" value="0" step="0.05" id="editorSeek" aria-label="Preview playback position"><p class="tiny">This preview is 9:16, matching the exported video. Drag an element directly on it.</p></div>
-<div class="editor-panel"><h3>Add an element</h3><div class="buttons editor-tools"><button type="button" class="secondary" id="newText">＋ Text</button><button type="button" class="secondary" id="newCaption">＋ Caption bar</button><button type="button" class="secondary" id="newEmoji">＋ Emoji</button><button type="button" class="secondary" id="newShape">＋ Shape</button><button type="button" class="secondary" id="newImage">＋ Image</button><input id="imageOverlayInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
-<label class="fieldlabel" for="overlayPicker">Select an element to edit</label><select id="overlayPicker"><option value="">No element selected</option></select>
-<div id="overlayProperties" hidden>
+<div class="editor-panel"><div class="editor-inspector-head"><div class="editor-tabbar" role="group" aria-label="Editing tools"><button type="button" data-editor-tab="add" aria-pressed="true">＋ Add</button><button type="button" data-editor-tab="style" aria-pressed="false">Style</button><button type="button" data-editor-tab="timing" aria-pressed="false">Timing &amp; move</button></div><div class="editor-layer-select"><label for="overlayPicker">Element</label><select id="overlayPicker"><option value="">No element selected</option></select></div></div><div class="editor-inspector-scroll" id="editorInspectorScroll"><div id="editorAddPane"><div class="buttons editor-tools"><button type="button" class="secondary" id="newText">＋ Text</button><button type="button" class="secondary" id="newCaption">＋ Caption bar</button><button type="button" class="secondary" id="newEmoji">＋ Emoji</button><button type="button" class="secondary" id="newShape">＋ Shape</button><button type="button" class="secondary" id="newImage">＋ Image</button><input id="imageOverlayInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div><p class="tiny">Tap an element on the video to select it. Drag to reposition.</p></div>
+<div id="editorNoSelection" class="notice" hidden>Choose an element on the video or add one first.</div>
+<div id="overlayProperties" hidden><div id="editorStylePane">
 <label id="overlayTextWrap">Text / Emoji<textarea id="overlayText" rows="3" maxlength="180" placeholder="Type your own commentary, subtitle or title" dir="auto"></textarea></label>
 <div class="editor-mini-grid"><label>Color<input type="color" id="overlayColor" value="#ffffff"></label><label>Background<input type="color" id="overlayBg" value="#111827"></label></div>
 <div class="editor-mini-grid"><label>Size <span id="sizeValue"></span><input type="range" id="overlaySize" min="12" max="85" value="36"></label><label>Opacity <span id="opacityValue"></span><input type="range" id="overlayOpacity" min="15" max="100" value="100"></label></div>
-<div class="editor-mini-grid"><label>Appear after (sec)<input id="overlayFrom" type="number" min="0" value="0" step="0.25" inputmode="decimal"></label><label>Disappear after (sec)<input id="overlayTo" type="number" min="0" value="5" step="0.25" inputmode="decimal"></label></div>
+</div><div id="editorTimingPane" hidden><div class="editor-mini-grid"><label>Appear after (sec)<input id="overlayFrom" type="number" min="0" value="0" step="0.25" inputmode="decimal"></label><label>Disappear after (sec)<input id="overlayTo" type="number" min="0" value="5" step="0.25" inputmode="decimal"></label></div>
 <div class="editor-mini-grid"><label>Horizontal position %<input id="overlayX" type="range" min="5" max="95" value="50"></label><label>Vertical position %<input id="overlayY" type="range" min="5" max="95" value="75"></label></div>
-<div class="buttons"><button type="button" id="overlayRemove" class="quiet">Delete selected</button><button type="button" id="overlayFront" class="quiet">Bring to front</button></div>
+</div><div class="buttons"><button type="button" id="overlayRemove" class="quiet">Delete selected</button><button type="button" id="overlayFront" class="quiet">Bring to front</button></div>
 </div><div class="notice" id="editorMessage" role="status">Select a tool to add your first element.</div>
 <div class="buttons"><button type="button" class="primary" id="editorDone">✓ Apply edits</button></div>
-<p class="foot">This is a creative editor, not copyright clearance. Adding commentary or graphics doesn't guarantee permission to publish other people's footage.</p></div></div>
+<p class="foot">Use footage you have permission to publish.</p></div></div></div>
 </dialog>
 <dialog id="help"><div class="dialoghead"><h2>Quick start</h2><button id="closeHelp" class="quiet">Close</button></div><p>1. Tap <b>Select video from phone</b> and choose a file in Android's picker.</p><p>2. Tap <b>Find automatic clip suggestions</b>, or add your own timestamps.</p><p>3. Tap <b>Edit video</b> to add text, emojis, shapes, caption banners, or your own images. Preview and tap Apply edits. Then tap <b>Generate all clips with edits</b>.</p><p>4. Tap <b>Save as…</b> to choose a destination and filename, or <b>Download</b> to save through Chrome. You can also share clips to Google Photos or other supported apps.</p><p>5. To publish directly to YouTube, host this app at HTTPS, configure OAuth and connect your channel. Review title, description, visibility and audience.</p><p>6. Check the resulting format before publishing. For longer videos and Urdu/English transcription, see the cloud guide.</p><a href="./GUIDE.html">Open complete user guide</a></dialog>
 <script>window.CLIP_STUDIO_YOUTUBE_CLIENT_ID = '784143642709-o8q9u09eaeene077n54jj0emo3vln3ts.apps.googleusercontent.com';</script>
@@ -575,7 +621,7 @@ async function openEditor(i){
  $('editorTitle').textContent=`Edit Clip ${i+1} — add your elements`;
  $('editorSeek').max=(clip.end-clip.start).toFixed(2);$('editorSeek').value=0;
  $('editorPlay').textContent='▶ Play preview';editorMsg('Tap + Text, + Caption bar, + Emoji, + Shape, or + Image. Drag an element to move it.');
- editorDialog.showModal();editorReady=false;
+ editorDialog.showModal();syncEditorViewport();setEditorTab('add');editorReady=false;
  editorMsg('Loading preview frame…');
  try{if(editingVideo.src!==state.url)await readyVideo(editingVideo,state.url);editingVideo.pause();await seek(editingVideo,clip.start);editorReady=true;
   editorMsg('Preview ready. Add text, captions, stickers or images and tap Apply edits.');}
@@ -596,7 +642,7 @@ function addOverlay(type, extras={}){
  const clip=selectedClip();if(!clip)return;
  const dur=clip.end-clip.start;
  const defaults={id:own(),type,text:type==='emoji'?'✨':type==='caption'?'Add your commentary here':'Your text here',x:.5,y:type==='caption'?.78:type==='text'?.2:.55,size:type==='text'?38:type==='caption'?28:39,color:'#ffffff',bg:'#111827',opacity:1,from:0,to:dur,shape:'rectangle'};
- const l={...defaults,...extras};clip.overlays??=[];clip.overlays.push(l);selectedOverlayId=l.id;renderOverlayPicker();persistDraft();editorMsg(`Added ${type}. Customize it and tap Apply edits.`)
+ const l={...defaults,...extras};clip.overlays??=[];clip.overlays.push(l);selectedOverlayId=l.id;renderOverlayPicker();setEditorTab('style');persistDraft();editorMsg(`Added ${type}. Customize it and tap Apply edits.`)
 }
 $('newText').onclick=()=>addOverlay('text');$('newCaption').onclick=()=>addOverlay('caption');$('newEmoji').onclick=()=>addOverlay('emoji');$('newShape').onclick=()=>addOverlay('shape',{color:'#f4cb71',size:55});
 $('newImage').onclick=()=>$('imageOverlayInput').click();
@@ -608,10 +654,30 @@ $('imageOverlayInput').onchange=async evt=>{
   addOverlay('image',{size:60,text:file.name});const layer=chosenLayer();state.overlayImages.set(layer.id,img);persistDraft();
  }catch(e){editorMsg(e.message,true)}
 };
+let editorTab='add';
+function setEditorTab(tab, reset=true){
+ if(!['add','style','timing'].includes(tab))return;
+ editorTab=tab;const selected=Boolean(chosenLayer());
+ document.querySelectorAll('#editorDialog [data-editor-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.editorTab===tab)));
+ $('editorAddPane').hidden=tab!=='add';
+ $('overlayProperties').hidden=tab==='add'||!selected;
+ $('editorNoSelection').hidden=tab==='add'||selected;
+ $('editorStylePane').hidden=tab!=='style';
+ $('editorTimingPane').hidden=tab!=='timing';
+ if(reset)$('editorInspectorScroll').scrollTop=0;
+}
+document.querySelectorAll('#editorDialog [data-editor-tab]').forEach(b=>b.onclick=()=>setEditorTab(b.dataset.editorTab));
+function syncEditorViewport(){
+ if(!editorDialog.open)return;
+ const height=Math.round(window.visualViewport?.height||window.innerHeight);
+ editorDialog.style.setProperty('--editor-viewport',height+'px');
+}
+window.visualViewport?.addEventListener('resize',syncEditorViewport);
+window.addEventListener('resize',syncEditorViewport);
 function renderOverlayPicker(){
  const sel=$('overlayPicker');sel.replaceChildren();const opt=document.createElement('option');opt.value='';opt.textContent='Tap an element to select it';sel.append(opt);
  for(const layer of currentLayers()){const o=document.createElement('option');o.value=layer.id;o.textContent=(layer.type==='image'?'🖼 ':layer.type==='shape'?'▢ ':'✍ ')+(layer.text||layer.type).slice(0,36);sel.append(o)}
- sel.value=selectedOverlayId||'';const l=chosenLayer();$('overlayProperties').hidden=!l;
+ sel.value=selectedOverlayId||'';const l=chosenLayer();setEditorTab(editorTab,false);
  if(!l)return;
  $('overlayTextWrap').hidden=l.type==='shape'||l.type==='image';$('overlayText').value=l.text||'';
  $('overlayColor').value=l.color||'#ffffff';$('overlayBg').value=l.bg||'#111827';$('overlaySize').value=l.size||36;$('sizeValue').textContent=`${l.size||36}`;
@@ -620,7 +686,7 @@ function renderOverlayPicker(){
  $('overlayFrom').max=$('overlayTo').max=(selectedClip().end-selectedClip().start).toFixed(2);
  $('overlayX').value=Math.round(l.x*100);$('overlayY').value=Math.round(l.y*100);
 }
-$('overlayPicker').onchange=e=>{selectedOverlayId=e.target.value||null;renderOverlayPicker()};
+$('overlayPicker').onchange=e=>{selectedOverlayId=e.target.value||null;renderOverlayPicker();if(selectedOverlayId&&editorTab==='add')setEditorTab('style')};
 const bindProp=(id,cb)=>$(id).addEventListener('input',e=>{const l=chosenLayer();if(!l)return;cb(l,e.target.value);if(id==='overlaySize')$('sizeValue').textContent=l.size;if(id==='overlayOpacity')$('opacityValue').textContent=Math.round(l.opacity*100)+'%';if(id==='overlayText'){const option=$('overlayPicker').selectedOptions[0];if(option)option.textContent=l.text.slice(0,36)||'Empty text'}});
 bindProp('overlayText',(l,v)=>l.text=v.slice(0,180));bindProp('overlayColor',(l,v)=>l.color=v);bindProp('overlayBg',(l,v)=>l.bg=v);
 bindProp('overlaySize',(l,v)=>l.size=+v);bindProp('overlayOpacity',(l,v)=>l.opacity=+v/100);bindProp('overlayX',(l,v)=>l.x=+v/100);bindProp('overlayY',(l,v)=>l.y=+v/100);
@@ -634,7 +700,7 @@ editingCanvas.addEventListener('pointerdown',ev=>{
  const elapsed=(editingVideo.currentTime||clip.start)-clip.start;
  const candidates=[...(clip.overlays||[])].reverse();
  for(const l of candidates){if(elapsed<l.from||elapsed>l.to)continue;const b=layerBounds(ctx,l,360,640);
-  if(Math.abs(x-b.x)<b.ww/2+15&&Math.abs(y-b.y)<b.hh/2+15){selectedOverlayId=l.id;dragging=true;editingCanvas.setPointerCapture(ev.pointerId);renderOverlayPicker();return}
+  if(Math.abs(x-b.x)<b.ww/2+15&&Math.abs(y-b.y)<b.hh/2+15){selectedOverlayId=l.id;dragging=true;editingCanvas.setPointerCapture(ev.pointerId);renderOverlayPicker();if(editorTab==='add')setEditorTab('style');return}
  }
  selectedOverlayId=null;renderOverlayPicker();
 });
