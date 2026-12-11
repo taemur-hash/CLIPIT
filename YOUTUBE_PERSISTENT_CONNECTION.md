@@ -11,5 +11,19 @@ This is a separate same-origin opt-in build. GitHub Pages cannot run the token s
 
 The persistent connection preserves Creator Watch across token expiry while the page can run. This does not implement background phone push, unattended downloads, or automatic publishing. Validate without Google credentials with: node --test youtube-backend/server.test.mjs.
 
-## Strictly zero overage
-Cloud Run's free allowance is not a hard spending cap. Cloudflare Workers Free + D1 Free could enforce free-plan ceilings, but needs a separate runtime/storage adapter; this branch contains the Node/Firestore implementation only. Do not turn on billing or deploy as part of this preview.
+## Cloudflare Workers Free (recommended for no overage)
+
+Prepare the app at the repository root with Node 24 and Wrangler 4:
+```sh
+node youtube-backend/stage-worker-assets.mjs
+npx wrangler@4.173.1 deploy --dry-run --config wrangler.youtube.jsonc
+```
+
+1. Use an account on **Workers Free**; don't select a paid plan. Authorize Wrangler on your own workstation (npx wrangler@4.173.1 login), or connect only this repository in Workers Builds. Select the preview branch, set the build command to node youtube-backend/stage-worker-assets.mjs, and use npx wrangler@4.173.1 deploy --config wrangler.youtube.jsonc as the deploy command. Enable the free workers.dev subdomain if you are asked. The first deployment serves the app but leaves the OAuth backend unconfigured. For a private pilot, restrict access to the intended testers; do not replace the public site's origin yet.
+2. From the deployed Worker, copy the exact HTTPS origin with no trailing slash. In the intended Google Cloud project, add that origin and its /api/youtube/callback URL to the intended Web OAuth client. Preserve the existing GitHub Pages authorized origins and redirects. Keep the consent screen in the intended environment and verify sensitive-scope requirements.
+3. In Worker Settings → Variables and Secrets, set APP_ORIGIN and GOOGLE_CLIENT_ID. Add GOOGLE_CLIENT_SECRET and TOKEN_ENCRYPTION_KEY as **encrypted Secrets**, not as plaintext variables. Generate a 32-byte base64 key locally, for example with openssl rand -base64 32, and keep it stable. No secrets in commits, build logs, chat, or browser storage.
+4. Using the HTTPS Worker URL in Chrome, open YouTube Studio, authorize the intended channel, reload, and test access after token expiry and then Disconnect. Document the expected reconnection cases. Do not upload a video as part of this check.
+
+SQLite Durable Objects hold encrypted session records, expire stale sessions, and serialize refresh/disconnect on one object for this small pilot. The site and OAuth routes use the same origin. Cloudflare free limits stop service rather than charge for additional requests on the free plan. This does not add unattended notification delivery or posting.
+
+References: https://developers.cloudflare.com/workers/platform/pricing/ , https://developers.cloudflare.com/durable-objects/platform/pricing/ .
