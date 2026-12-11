@@ -34,7 +34,39 @@
       ios: 'youtube://www.youtube.com/watch?v=' + id
     };
   };
-  root.ClipitCreatorWatchUtils = {parseDuration, normalizeSubscriptions, thumbnailCandidates, formatViewCount, videoLinks};
+  const WATCH_MS = 5 * 60 * 1000;
+  const parseChannelRef = value => {
+    let input = String(value || '').trim();
+    if (/^UC[A-Za-z0-9_-]{22}$/.test(input)) return {id: input};
+    if (/^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\//i.test(input)) {
+      try {
+        const url = new URL(input.includes('://') ? input : 'https://' + input);
+        if (url.protocol !== 'https:' || !['youtube.com','www.youtube.com','m.youtube.com'].includes(url.hostname)) return null;
+        const [, first, second] = url.pathname.split('/');
+        if (first === 'channel' && /^UC[A-Za-z0-9_-]{22}$/.test(second || '')) return {id:second};
+        input = decodeURIComponent(first || '');
+      } catch (_) { return null; }
+    }
+    return /^@[\p{L}\p{N}_.-]{3,30}$/u.test(input) ? {forHandle:input} : null;
+  };
+  const watchState = video => {
+    if (video?.snippet?.liveBroadcastContent === 'upcoming') return 'upcoming';
+    if (video?.snippet?.liveBroadcastContent === 'live') return 'live';
+    return video?.status?.privacyStatus === 'public'
+      && (parseDuration(video?.contentDetails?.duration) >= 600 || video?.liveStreamingDetails?.actualStartTime)
+      ? 'ready' : 'other';
+  };
+  const isWatchRelease = (video, previous, startedAt) => {
+    const state = watchState(video);
+    if (state !== 'live' && state !== 'ready') return false;
+    if (previous === 'upcoming') return true;
+    if (previous) return false;
+    const date = Date.parse(state === 'live'
+      ? (video?.liveStreamingDetails?.actualStartTime || video?.snippet?.publishedAt)
+      : video?.snippet?.publishedAt);
+    return Number.isFinite(date) && date >= startedAt;
+  };
+  root.ClipitCreatorWatchUtils = {parseDuration, normalizeSubscriptions, thumbnailCandidates, formatViewCount, videoLinks, parseChannelRef, watchState, isWatchRelease};
   if (!root.document) return;
 
   function init() {
@@ -65,6 +97,162 @@
       if (text !== undefined) node.textContent = String(text);
       return node;
     };
+    const controls = ui('div', 'watch-block');
+    const heading = ui('h3', '', 'Watch a channel for new videos');
+    const ref = ui('input'); ref.type = 'text'; ref.autocomplete = 'off';
+    ref.placeholder = '@channel or YouTube channel link';
+    ref.setAttribute('aria-label', 'YouTube channel handle or link');
+    const addChannel = ui('button', 'secondary', 'Add by handle');
+    const selected = ui('select'); selected.setAttribute('aria-label', 'Select a saved channel to watch');
+    const start = ui('button', 'primary', 'Start checks');
+    const stop = ui('button', 'quiet', 'Stop checks');
+    const enable = ui('button', 'quiet', 'Enable desktop alerts');
+    const result = ui('p', 'watch-muted', 'Auto-check is off.');
+    result.setAttribute('role','status');
+    const alerts = ui('div','watch-block'); alerts.hidden = true;
+    const addActions = ui('div','buttons'); addActions.append(addChannel);
+    const runActions = ui('div','buttons'); runActions.append(start,stop,enable);
+    [addChannel,start,stop,enable].forEach(b => { b.type = 'button'; });
+    controls.append(heading,ui('p','watch-muted','Add a channel by handle or choose a saved creator. Checks run about every 5 minutes while this tab stays open and connected. Sleep, background throttling, or an expired YouTube login can pause checks.'),ref,addActions,selected,runActions,result,alerts);
+    last.closest('.watch-block').before(controls);
+    let watching = null;
+    let timer = null;
+    let watchBusy = false;
+    let watchObserved = new Map();
+    let watchNotified = new Set();
+    let lastTry = 0;
+    let notifications = false;
+    const apiRoot = 'https://www.googleapis.com/youtube/v3/';
+    const query = (endpoint,params) => ytApi(ytURL(apiRoot + endpoint,params));
+    function updateWatch() {
+      const ready = connected();
+      ref.disabled = !ready || !!watching;
+      addChannel.disabled = !ready || !!watching || busy;
+      selected.disabled = !ready || !!watching || !favorites.length;
+      start.disabled = !ready || !!watching || !favorites.length;
+      stop.disabled = !watching;
+      enable.hidden = !('Notification' in root) || !root.isSecureContext;
+    }
+    function refreshChannelOptions() {
+      const preferred = selected.value;
+      selected.replaceChildren();
+      if (!favorites.length) selected.append(ui('option','','No saved channels'));
+      for (const f of favorites) {
+        const opt=ui('option','',f.title);opt.value=f.id;selected.append(opt);
+      }
+      if (favorites.some(x=>x.id===preferred)) selected.value=preferred;
+      updateWatch();
+    }
+    function stopWatching(note) {
+      clearTimeout(timer); timer = null;
+      watching = null;
+      result.textContent = note || 'Auto-check stopped.';
+      updateWatch();
+    }
+    function announce(video, name) {
+      const links = videoLinks(video.id);
+      if (!links) return;
+      const title = String(video.snippet?.title || 'New YouTube video').slice(0,200);
+      const row = ui('div','watch-line');
+      const link = ui('a','',title); link.href=links.web;link.target='_blank';link.rel='noopener noreferrer';
+      const label = ui('span','watch-line-text',watchState(video)==='live'?'Live now: ':'New upload: ');
+      label.append(link);
+      const dismiss = ui('button','quiet','Dismiss'); dismiss.type='button';
+      dismiss.onclick=()=>{row.remove();alerts.hidden=!alerts.children.length;};
+      row.append(label,dismiss);alerts.prepend(row);alerts.hidden=false;
+      if (alerts.children.length > 10) alerts.lastElementChild.remove();
+      if (notifications && root.Notification?.permission === 'granted') {
+        try {
+          const n = new root.Notification(name,{body:title,tag:'clipit-watch-'+video.id});
+          n.onclick=()=>{root.open(links.web,'_blank','noopener,noreferrer');n.close();};
+        } catch (_) { /* The in-app alert remains readable if browser notifications fail. */ }
+      }
+    }
+    async function pollWatch() {
+      const run = watching;
+      if (!run || watchBusy) return;
+      clearTimeout(timer);timer=null;
+      if (!connected() || yt.channel.id !== run.owner) {
+        stopWatching('Auto-check paused: reconnect YouTube, then start checks again.');return;
+      }
+      if (navigator.onLine === false) {
+        result.textContent = 'Auto-check waiting for an internet connection.';
+        timer=setTimeout(pollWatch,WATCH_MS);return;
+      }
+      watchBusy=true;lastTry=Date.now();
+      result.textContent='Checking '+run.title+'…';
+      try {
+        if (!run.playlist) {
+          const channels=await query('channels',{part:'contentDetails',id:run.id});
+          run.playlist=channels.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
+          if (!run.playlist) throw Error('YouTube did not return an uploads feed for this channel.');
+        }
+        if (watching!==run || !connected() || yt.channel.id!==run.owner) return;
+        const uploads = await query('playlistItems',{part:'contentDetails',playlistId:run.playlist,maxResults:10});
+        if (watching!==run || !connected() || yt.channel.id!==run.owner) return;
+        const ids=[...new Set((uploads.items || []).map(x=>String(x.contentDetails?.videoId||'')).filter(id=>videoLinks(id)))];
+        const videos=ids.length?await query('videos',{part:'snippet,contentDetails,status,liveStreamingDetails',id:ids.join(',')}):{items:[]};
+        if (watching!==run || !connected() || yt.channel.id!==run.owner) return;
+        const changes = [];
+        for (const v of videos.items || []) {
+          if (v.snippet?.channelId !== run.id || v.status?.privacyStatus !== 'public' || !videoLinks(v.id)) continue;
+          if (!watchNotified.has(v.id) && isWatchRelease(v,watchObserved.get(v.id),run.startedAt)) changes.push(v);
+          watchObserved.set(v.id,watchState(v));
+        }
+        for (const v of changes.reverse()) {
+          watchNotified.add(v.id); announce(v,run.title);
+        }
+        result.textContent='Watching '+run.title+' · Last checked '+new Date().toLocaleTimeString()+'.';
+      } catch(e) {
+        if(watching===run) result.textContent='Could not check '+run.title+' yet. Will retry: '+e.message;
+      } finally {
+        watchBusy=false;
+        if (watching===run) {
+          if (!connected() || yt.channel.id!==run.owner) stopWatching('Auto-check paused: reconnect YouTube, then start checks again.');
+          else timer=setTimeout(pollWatch,WATCH_MS);
+        } else if (watching) pollWatch();
+      }
+    }
+    addChannel.onclick=async()=>{
+      if(!connected() || busy || watching) return;
+      if(favorites.length>=3) {result.textContent='Remove a saved creator first. The library holds up to three.';return;}
+      const filter=parseChannelRef(ref.value);
+      if(!filter) {result.textContent='Enter a YouTube @handle, channel link, or UC channel ID.';return;}
+      const owner=ownerId;
+      busy=true;updateButtons();
+      result.textContent='Looking up the channel on YouTube…';
+      try {
+        const data=await query('channels',{part:'snippet',...filter});
+        const channel=data.items?.[0];
+        if(!connected() || owner!==ownerId) return;
+        if(!channel || !/^UC[A-Za-z0-9_-]{22}$/.test(channel.id)) throw Error('No matching channel found.');
+        if(!favorites.some(f=>f.id===channel.id)) {
+          favorites.push({id:channel.id,title:String(channel.snippet?.title||'Creator').slice(0,120)});
+          save();renderFavorites();renderSubscriptions();
+        }
+        selected.value=channel.id;
+        ref.value='';
+        result.textContent='Selected '+String(channel.snippet?.title||'the channel')+'. Click Start checks.';
+      } catch(e) {if(owner===ownerId) result.textContent='Could not add channel: '+e.message;}
+      finally {busy=false;updateButtons();renderSubscriptions();}
+    };
+    start.onclick=()=>{
+      const f=favorites.find(x=>x.id===selected.value);
+      if(!connected() || watching || !f) return;
+      watchObserved=new Map();watchNotified=new Set();
+      watching={...f,owner:ownerId,startedAt:Date.now(),playlist:null};
+      updateWatch();pollWatch();
+    };
+    stop.onclick=()=>stopWatching();
+    enable.onclick=async()=>{
+      try {
+        notifications = await root.Notification.requestPermission() === 'granted';
+        enable.textContent=notifications?'Desktop alerts on':'Desktop alerts unavailable';
+      } catch(_) { enable.textContent='Desktop alerts unavailable'; }
+    };
+    const catchUp=()=>{if(watching && Date.now()-lastTry>=WATCH_MS) pollWatch();};
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)catchUp();});
+    root.addEventListener('online',catchUp);
     // One reusable picker for all Creator Watch video cards.
     const chooser = ui('dialog', 'watch-choice-dialog');
     chooser.setAttribute('aria-labelledby', 'watchChoiceTitle');
@@ -126,10 +314,13 @@
       btnMore.disabled = !ready || !nextPageToken;
       search.disabled = !subscriptions.length || busy;
       count.textContent = favorites.length + ' / 3 saved';
+      updateWatch();
     }
     function syncConnection() {
       const channelId = connected() ? yt.channel.id : null;
       if (channelId !== ownerId) {
+        if (watching) stopWatching('Auto-check stopped because the connected channel changed.');
+        alerts.replaceChildren();alerts.hidden=true;
         ownerId = channelId;
         subscriptions = [];
         nextPageToken = '';
@@ -159,6 +350,7 @@
         remove.type = 'button';
         remove.onclick = () => {
           favorites = favorites.filter(x=>x.id!==f.id);
+          if(watching?.id===f.id) stopWatching('Auto-check stopped because the watched channel was removed.');
           save(); renderFavorites(); renderSubscriptions(); updateButtons();
           root.dispatchEvent(new CustomEvent('clipit:watch-results',{detail:{videos:[]}}));
           videosBox.replaceChildren(); last.textContent = 'Refresh uploads to update the feed.';
@@ -166,6 +358,7 @@
         row.append(title, remove); favBox.append(row);
       });
       count.textContent = favorites.length + ' / 3 saved';
+      refreshChannelOptions();
     }
     function renderSubscriptions() {
       subsBox.replaceChildren();
