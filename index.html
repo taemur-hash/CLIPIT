@@ -272,7 +272,7 @@ body[data-clipit-screen=create] .primary{background:#baa5ff;color:#151128}
 <script>window.CLIP_STUDIO_YOUTUBE_CLIENT_ID = '784143642709-o8q9u09eaeene077n54jj0emo3vln3ts.apps.googleusercontent.com';</script>
 <script src="./context_engine.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=20261212-upload-alerts" defer></script><script src="./free-footage.js" defer></script><script src="./director.js" defer></script><script src="./update-check.js" defer></script>
+<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=managed-youtube-preview" defer></script><script src="./free-footage.js" defer></script><script src="./director.js" defer></script><script src="./update-check.js" defer></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -893,11 +893,66 @@ const ytCount=v=>v===undefined||v===null?'—':new Intl.NumberFormat('en-US').fo
 const ytSafeClientId=id=>/^\d+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(String(id).trim());
 function ytIsHosted(){return location.protocol==='https:'||(location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname))}
 function ytClientId(){return String(window.CLIP_STUDIO_YOUTUBE_CLIENT_ID||yt.clientId||'').trim()}
+const ytManaged={enabled:false,connected:false,busy:null,timer:null,generation:0,disconnecting:false};
+const ytManagedBase = new URL('./api/youtube/',location.href);
+async function ytManagedCall(route,method='GET'){
+ const response=await fetch(new URL(route,ytManagedBase),{method,credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok){const e=new Error(response.status===401?'Reconnect your YouTube channel.':(data.error==='disconnect_first'?'Disconnect the current channel before switching.':'YouTube connection server is temporarily unavailable.'));e.status=response.status;throw e}
+ return data;
+}
+function ytRenewManaged(){
+ if(!ytManaged.connected||ytManaged.disconnecting)return Promise.reject(Error('Connect your YouTube channel first.'));
+ if(ytManaged.busy)return ytManaged.busy;
+ const generation=ytManaged.generation;
+ const pending=(async()=>{
+  clearTimeout(ytManaged.timer);
+  try{
+   const data=await ytManagedCall('token','POST');
+   if(generation!==ytManaged.generation)throw Error('YouTube was disconnected.');
+   if(!data.access_token||!(data.expires_in>0))throw Error('YouTube token could not be renewed.');
+   yt.token=data.access_token;yt.expiresAt=Date.now()+data.expires_in*1000;
+   ytManaged.timer=setTimeout(()=>ytRenewManaged().catch(()=>{}),Math.max(5000,data.expires_in*1000-75000));
+   ytRenderConnection();
+  }catch(e){
+   if(generation===ytManaged.generation){
+    if(e.status===401){ytManaged.connected=false;yt.token=null;yt.expiresAt=0;yt.channel=null;yt.uploadsId=null}
+    else if(ytManaged.connected)ytManaged.timer=setTimeout(()=>ytRenewManaged().catch(()=>{}),30000);
+    ytStatus(e.message,true);ytRenderConnection();
+   }
+   throw e;
+  }
+ })();
+ ytManaged.busy=pending;
+ pending.finally(()=>{if(ytManaged.busy===pending)ytManaged.busy=null}).catch(()=>{});
+ return pending;
+}
+async function ytRestoreManaged(){
+ if(!ytIsHosted())return;
+ const callbackResult=new URL(location.href).searchParams.get('yt_connection');
+ try{
+  const data=await ytManagedCall('status');
+  if(data.managed!==true)return;
+  ytManaged.enabled=true;ytManaged.connected=data.connected===true;
+  if(callbackResult){
+   const url=new URL(location.href);url.searchParams.delete('yt_connection');
+   history.replaceState(null,'',url.href);
+  }
+  ytRenderConnection();
+  if(ytManaged.connected){await ytRenewManaged();await ytRefreshDashboard()}
+  else ytStatus(callbackResult==='failed'?'YouTube authorization did not finish. Try connecting again.':'Connect YouTube once on this browser. CLIPIT renews access automatically.',callbackResult==='failed');
+ }catch(e){if(ytManaged.enabled||callbackResult)ytStatus(e.message,true)}
+}
+const ytManagedInit=Promise.resolve().then(ytRestoreManaged);
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&ytManaged.connected&&Date.now()>=yt.expiresAt-90000)ytRenewManaged().catch(()=>{});
+});
 function ytReady(){return Boolean(yt.token)&&Date.now()<yt.expiresAt-15000}
 function ytRenderConnection(){
- $('ytRefresh').disabled=!ytReady();$('ytDisconnect').disabled=!yt.token;
+ $('ytRefresh').disabled=!ytReady()&&!ytManaged.connected;$('ytDisconnect').disabled=ytManaged.disconnecting||(!yt.token&&!ytManaged.connected);
  $('ytPublishExternal').disabled=!ytReady()||!yt.external||yt.uploading;
- $('ytConnect').textContent=ytReady()?'Reconnect / switch channel':'Connect YouTube channel';
+ $('ytConnect').textContent=ytManaged.connected?'YouTube connected':ytReady()?'Reconnect / switch channel':'Connect YouTube channel';
+ $('ytConnect').disabled=ytManaged.connected||ytManaged.disconnecting;
  $('ytChannelInfo').textContent=yt.channel?`Connected to: ${yt.channel.snippet?.title||yt.channel.id} (${yt.channel.id})`:'Channel: not connected';
  window.dispatchEvent(new Event('clipit:youtube-state'));
 }
@@ -914,7 +969,18 @@ $('ytSaveClient').onclick=()=>{
  yt.clientId=id;try{localStorage.setItem('clipstudio_yt_client_id',id)}catch(e){}
  ytStatus('Client ID saved on this phone. Host this app on HTTPS, register the exact origin in Google Cloud and tap Connect.');
 };
-$('ytConnect').onclick=()=>{
+$('ytConnect').onclick=async()=>{
+ await ytManagedInit;
+ if(ytManaged.enabled){
+  if(state.busy||yt.uploading){ytStatus('Finish the current render or upload before connecting.',true);return;}
+  try{
+   const {url}=await ytManagedCall('start','POST');
+   const consent=new URL(url);
+   if(consent.origin!=='https://accounts.google.com'||consent.pathname!=='/o/oauth2/v2/auth')throw Error('Invalid Google sign-in URL.');
+   location.assign(consent.href);
+  }catch(e){ytStatus(e.message,true)}
+  return;
+ }
  if(!ytIsHosted()){ytStatus('Google OAuth will not run from file://. Use the published HTTPS app link. See first-time setup above.',true);$('ytSetup').open=true;return}
  const client_id=ytClientId();if(!ytSafeClientId(client_id)){ytStatus('First enter your Google OAuth Web client ID.',true);$('ytSetup').open=true;return}
  if(!window.google?.accounts?.oauth2){ytStatus('Google sign-in library is not available. Check internet and reload the hosted page.',true);return}
@@ -936,17 +1002,32 @@ $('ytConnect').onclick=()=>{
   yt.auth.requestAccessToken({prompt:'select_account'});
  }catch(err){ytStatus('Cannot initialize Google OAuth: '+err.message,true)}
 };
-$('ytDisconnect').onclick=()=>{
+$('ytDisconnect').onclick=async()=>{
+ let managedMessage='';
+ if(ytManaged.enabled){
+  if(ytManaged.disconnecting)return;
+  ytManaged.disconnecting=true;ytManaged.generation++;clearTimeout(ytManaged.timer);ytManaged.busy=null;
+  ytRenderConnection();
+  try{
+   const done=await ytManagedCall('disconnect','POST');ytManaged.connected=false;
+   managedMessage=done.google_revoked?'Disconnected from CLIPIT and Google.':'Disconnected from CLIPIT. If needed, remove access in Google Account settings.';
+  }catch(e){
+   ytManaged.disconnecting=false;ytStatus(e.message,true);ytRenderConnection();
+   if(ytManaged.connected)ytManaged.timer=setTimeout(()=>ytRenewManaged().catch(()=>{}),30000);
+   return;
+  }finally{ytManaged.disconnecting=false}
+ }
  const token=yt.token;yt.token=null;yt.expiresAt=0;yt.channel=null;yt.uploadsId=null;yt.external=null;
  $('ytExternalFile').value='';$('ytFileInfo').textContent='No external video selected';
- ytRenderConnection();ytStatus('Disconnected for this browser session. Your Google client ID is still saved locally.');
+ ytRenderConnection();ytStatus(managedMessage||'Disconnected for this browser session. Your Google client ID is still saved locally.');
  $('ytStats').querySelectorAll('strong').forEach(el=>el.textContent='—');
  $('ytVideos').replaceChildren();$('ytComments').replaceChildren();$('ytChart').replaceChildren();
  $('ytAnalyticsSummary').textContent='YouTube Analytics not loaded.';
- if(token&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(token,()=>{});
+ if(!ytManaged.enabled&&token&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(token,()=>{});
 };
 function ytAuthHeader(){if(!ytReady())throw Error('YouTube session expired. Tap Connect YouTube channel again.');return {Authorization:'Bearer '+yt.token}}
 async function ytApi(url,options={}){
+ if(!ytReady()&&ytManaged.connected)await ytRenewManaged();
  const response=await fetch(url,{...options,headers:{...ytAuthHeader(),...(options.headers||{})}});
  const data=await response.json().catch(()=>({}));
  if(!response.ok){const message=data.error?.message||`HTTP ${response.status}`;throw Error(`YouTube API: ${message}`)}
@@ -954,6 +1035,7 @@ async function ytApi(url,options={}){
 }
 const ytURL=(base,values)=>{const u=new URL(base);Object.entries(values).forEach(([k,v])=>u.searchParams.set(k,String(v)));return u.toString()};
 async function ytRefreshDashboard(){
+ if(!ytReady()&&ytManaged.connected){try{await ytRenewManaged()}catch{return}}
  if(!ytReady()){ytStatus('YouTube session expired. Reconnect first.',true);ytRenderConnection();return}
  $('ytRefresh').disabled=true;
  try{
@@ -1077,13 +1159,14 @@ $('ytConfirmUpload').onclick=async()=>{
  const title=$('ytTitle').value.trim(),description=$('ytDescription').value.trim();
  const visibility=$('ytVisibility').value,audience=$('ytMadeForKids').value;
  if(!file||!file.size){$('ytUploadProgress').textContent='No clip is selected.';return}
- if(!ytReady()){$('ytUploadProgress').textContent='Google connection expired. Close this dialog and reconnect.';return}
+ if(!ytReady()&&!ytManaged.connected){$('ytUploadProgress').textContent='Google connection expired. Close this dialog and reconnect.';return}
  if(!title||title.length>100){$('ytUploadProgress').textContent='Enter a title between 1 and 100 characters.';return}
  if(!['private','unlisted','public'].includes(visibility)||!['no','yes'].includes(audience)){$('ytUploadProgress').textContent='Choose visibility and whether the video is made for kids.';return}
  if(!$('ytRights').checked){$('ytUploadProgress').textContent='Please confirm that you have permission to publish this footage.';return}
  yt.uploading=true;$('ytConfirmUpload').disabled=true;$('ytCancelUpload').hidden=false;$('ytClosePublish').disabled=true;ytRenderConnection();
  const metadata={snippet:{title,description,categoryId:'22'},status:{privacyStatus:visibility,selfDeclaredMadeForKids:audience==='yes'}};
  try{
+  if(!ytReady()&&ytManaged.connected)await ytRenewManaged();
   $('ytUploadProgress').textContent='Uploading: 0%. Keep Chrome open and online.';
   const uploaded=await ytUploadMultipart(file,metadata,p=>{$('ytUploadProgress').textContent=`Uploading to YouTube: ${p}%. Keep Chrome open…`});
   $('ytUploadProgress').textContent='YouTube accepted the upload. Processing on YouTube may continue.';

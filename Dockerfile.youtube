@@ -1,0 +1,9 @@
+FROM node:24-bookworm-slim
+WORKDIR /opt/clipit
+COPY youtube-backend/package*.json ./youtube-backend/
+RUN npm ci --omit=dev --prefix youtube-backend && npm cache clean --force
+COPY youtube-backend/server.mjs ./youtube-backend/server.mjs
+COPY *.html *.js *.css *.webmanifest *.svg ./
+USER node
+ENV PORT=8080
+CMD ["node","youtube-backend/server.mjs"]
