@@ -70,7 +70,9 @@ test('picker cancel can retry, and Chrome stop sharing saves an explicitly silen
 test('page entry points are separate and the offline asset list includes the recorder',()=>{
   const read=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
   assert.match(read('index.html'),/creatorWatch[\s\S]*?href="\.\/record\.html"/);
-  assert.match(read('creator-watch.js'),/Watch full size[\s\S]*?watch\.html\?v=/);
+  const watch=read('creator-watch.js');
+  assert.match(watch,/Watch full size in CLIPIT[\s\S]*?watch\.html\?v=/);
+  assert.match(watch,/Record video['"][\s\S]*?capture\.href = ['"]\.\/record\.html['"][\s\S]*?actions\.append\(open,importFile,capture\)/);
   assert.match(read('watch.html'),/www\.youtube\.com\/embed\//);
   assert.doesNotMatch(read('watch.html'),/record\.js|getDisplayMedia/);
   assert.match(read('sw.js'),/record\.html.*record\.js/);

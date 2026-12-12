@@ -261,7 +261,7 @@
     const chooserHelp = ui('p', 'watch-muted', 'Choose the YouTube app, or watch in a new browser tab without handing the link to the installed app.');
     const chooserActions = ui('div', 'watch-choice-actions');
     const chooserApp = ui('a', 'primary', 'Open in YouTube App');
-    const chooserWeb = ui('a', 'secondary', 'Open in Browser');
+    const chooserWeb = ui('a', 'secondary', 'Watch full size in CLIPIT');
     const chooserCancel = ui('button', 'quiet', 'Cancel');
     chooserCancel.type = 'button';
     chooserCancel.onclick = () => chooser.close();
@@ -480,11 +480,7 @@
           details.append(label,meta);
           main.append(thumb,details);
           const actions = ui('div','watch-actions');
-          const inApp = ui('a','quiet buttonlike','Watch full size');
-          inApp.href = './watch.html?v=' + encodeURIComponent(v.id);
-          inApp.target = '_blank';
-          inApp.rel = 'noopener noreferrer';
-          const open = ui('button','quiet buttonlike','YouTube options');
+          const open = ui('button','quiet buttonlike','View on YouTube');
           open.type = 'button';
           open.onclick = () => showViewerChoice(v.id);
           const importFile = ui('button','secondary','Import permitted file');
@@ -494,7 +490,12 @@
             else document.querySelector('.mobile-nav button[data-screen="create"]')?.click();
             byId('source')?.click();
           };
-          actions.append(inApp,open,importFile);row.append(main,actions);videosBox.append(row);
+          const capture = ui('a','secondary buttonlike watch-record','Record video');
+          capture.href = './record.html';
+          capture.target = '_blank';
+          capture.rel = 'noopener noreferrer';
+          capture.title = 'Open the recorder with your permitted local copy';
+          actions.append(open,importFile,capture);row.append(main,actions);videosBox.append(row);
         });
         uploads.forEach(u => {
           const old = Array.isArray(seen[u.id]) ? seen[u.id] : [];
