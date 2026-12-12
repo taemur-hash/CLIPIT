@@ -1,0 +1,12 @@
+{
+  "name": "clipit-youtube-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "9.4.1"
+  }
+}

@@ -300,7 +300,7 @@
       catch(e) { message('Your browser could not save the creator library locally.', true); }
     }
     function connected() {
-      return typeof ytReady === 'function' && ytReady() && typeof yt !== 'undefined' && Boolean(yt.channel?.id);
+      return typeof ytReady === 'function' && (ytReady() || (typeof ytManaged !== 'undefined' && ytManaged.connected)) && typeof yt !== 'undefined' && Boolean(yt.channel?.id);
     }
     function message(text, error) {
       status.textContent = text;
@@ -444,7 +444,7 @@
           live: v.snippet?.liveBroadcastContent
         })).filter(v=>v.duration>=600 && v.live!=='live' && v.live!=='upcoming')
           .sort((a,b)=>Date.parse(b.published)-Date.parse(a.published)).slice(0,24);
-        if (!connected() || ownerId!==refreshOwner || yt.token!==refreshToken || favorites.map(f=>f.id).join(',')!==refreshCreators) return;
+        if (!connected() || ownerId!==refreshOwner || (yt.token!==refreshToken && !(typeof ytManaged!=='undefined'&&ytManaged.connected)) || favorites.map(f=>f.id).join(',')!==refreshCreators) return;
         const previous = {...seen};
         videosBox.replaceChildren();
         if (!results.length) videosBox.append(ui('p','watch-muted','No videos longer than 10 minutes were found among the latest 10 uploads per creator.'));
