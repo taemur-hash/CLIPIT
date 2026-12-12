@@ -196,7 +196,12 @@ body[data-clipit-screen=create] .primary{background:#baa5ff;color:#151128}
   <p class="watch-muted" id="watchLastChecked">Not checked yet.</p>
   <div id="watchVideos"></div>
  </div>
- <p class="watch-legal">This pilot reads YouTube metadata only. It does not record, download or analyze creators' YouTube videos. To make clip drafts, manually import footage you own or have permission to edit, then use CLIPIT's existing clip tools. Your creator selections are stored on this phone for the connected channel.</p>
+ <div class="watch-block">
+  <h3>Record your own footage</h3>
+  <p class="watch-muted">Open a permitted local video, preview it full screen and record the CLIPIT tab in desktop Chrome. No YouTube connection needed.</p>
+  <a class="secondary buttonlike" href="./record.html" target="_blank" rel="noopener">Open local screen recorder</a>
+ </div>
+ <p class="watch-legal">YouTube videos play through the official YouTube player and are not recordable inside CLIPIT. Import the original permitted video into Create or Director for the best quality.</p>
 </section>
 <section class="card results" hidden><div class="cardhead"><h2>4. Review, customize & generate</h2><span id="clipCount" class="tiny">0 clips</span></div><div id="clipList" class="cliplist"><div class="empty">Your proposed clips will appear here after you choose a video.</div></div>
 <details id="renderSettings"><summary>Advanced export settings</summary><div class="two settings"><label>Resolution<select id="quality"><option value="360">Light • 360 × 640 (OPPO)</option><option value="540" selected>Balanced • 540 × 960</option><option value="720">High • 720 × 1280 (Pixel 7)</option></select></label><label>Framing<select id="framing"><option value="fit" selected>Fit whole picture</option><option value="fill">Center crop to 9:16</option></select></label></div></details>
@@ -272,7 +277,7 @@ body[data-clipit-screen=create] .primary{background:#baa5ff;color:#151128}
 <script>window.CLIP_STUDIO_YOUTUBE_CLIENT_ID = '784143642709-o8q9u09eaeene077n54jj0emo3vln3ts.apps.googleusercontent.com';</script>
 <script src="./context_engine.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=20261212-upload-alerts" defer></script><script src="./free-footage.js" defer></script><script src="./director.js" defer></script><script src="./update-check.js" defer></script>
+<script src="./mobile-ui.js" defer></script><script src="./desktop-ui.js?v=7.0-unified" defer></script><script src="./creator-watch.js?v=20261212-recorder" defer></script><script src="./free-footage.js" defer></script><script src="./director.js" defer></script><script src="./update-check.js" defer></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);

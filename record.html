@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local screen recorder · CLIPIT AI</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#0f1420;color:#eef1fa}
+main{max-width:1100px;margin:auto;padding:1.25rem}
+a{color:#d1c5ff}.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+button,input{font:inherit}button,.save{border:1px solid #626788;border-radius:.55rem;padding:.65rem .85rem;background:#282a44;color:#fff}
+button:disabled{opacity:.5}.primary,.save{background:#c6b7ff;color:#16102b}
+video{display:block;max-height:65vh;width:100%;background:#06080e}
+video:fullscreen{max-height:none;width:100%;height:100%;object-fit:contain}
+p{line-height:1.5}.muted{color:#c3c7d8}.danger{color:#ffb1b1}
+[hidden]{display:none!important}
+</style>
+<script defer src="./record.js"></script>
+</head>
+<body>
+<main>
+<a href="./#creatorWatch">← Back to CLIPIT</a>
+<h1>Record your own footage</h1>
+<p>Open a video you own or have permission to record. This tool only captures this recorder tab, not the YouTube player, another tab, or your desktop.</p>
+<label>Choose a local video <input id="file" type="file" accept="video/*"></label>
+<p id="sourceInfo" class="muted"></p>
+<video id="video" controls playsinline preload="metadata"></video>
+<div class="actions">
+<button id="fullscreen" disabled type="button">Full screen</button>
+<button id="start" class="primary" disabled type="button">Start recording</button>
+<button id="stop" disabled type="button">Stop</button>
+<a id="save" class="save" hidden download>Save recording</a>
+</div>
+<label><input id="silent" type="checkbox"> Allow a silent recording if tab audio isn’t shared</label>
+<p class="muted">In desktop Chrome, choose this tab and enable tab audio. After recording starts, use Full screen. To stop, use Chrome’s Stop sharing or exit full screen and click Stop. Capture quality depends on your display and Chrome; resolution is shown after capture starts. Clips are stored temporarily in this tab (up to about 240 MiB), not uploaded.</p>
+<p id="status" role="status" aria-live="polite">Choose a local video to begin.</p>
+</main>
+</body>
+</html>

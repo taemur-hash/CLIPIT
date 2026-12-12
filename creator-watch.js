@@ -480,7 +480,11 @@
           details.append(label,meta);
           main.append(thumb,details);
           const actions = ui('div','watch-actions');
-          const open = ui('button','quiet buttonlike','View on YouTube');
+          const inApp = ui('a','quiet buttonlike','Watch full size');
+          inApp.href = './watch.html?v=' + encodeURIComponent(v.id);
+          inApp.target = '_blank';
+          inApp.rel = 'noopener noreferrer';
+          const open = ui('button','quiet buttonlike','YouTube options');
           open.type = 'button';
           open.onclick = () => showViewerChoice(v.id);
           const importFile = ui('button','secondary','Import permitted file');
@@ -490,7 +494,7 @@
             else document.querySelector('.mobile-nav button[data-screen="create"]')?.click();
             byId('source')?.click();
           };
-          actions.append(open,importFile);row.append(main,actions);videosBox.append(row);
+          actions.append(inApp,open,importFile);row.append(main,actions);videosBox.append(row);
         });
         uploads.forEach(u => {
           const old = Array.isArray(seen[u.id]) ? seen[u.id] : [];
