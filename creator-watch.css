@@ -33,6 +33,7 @@
   body.clipit-mobile #creatorWatch .watch-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   body.clipit-mobile #creatorWatch .watch-actions a,
   body.clipit-mobile #creatorWatch .watch-actions button {width:100%;font-size:12px;min-height:44px;text-decoration:none}
+  body.clipit-mobile #creatorWatch .watch-actions .watch-record {grid-column:1 / -1}
   body.clipit-mobile #creatorWatch #watchStatus {white-space:pre-wrap}
   body.clipit-mobile #creatorWatch .watch-counter {font-size:11px;color:#b5a4ff;font-weight:700}
   body.clipit-mobile #creatorWatch .watch-legal {font-size:11px;line-height:1.6;color:#9ca7be}
