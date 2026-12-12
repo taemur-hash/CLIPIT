@@ -1,19 +1,16 @@
-/* CLIPIT update detector: snapshots static file headers without any backend. */
+/* Only the explicit production release manifest can trigger an update. */
 (() => {
   'use strict';
   const CHECK_INTERVAL = 10 * 60 * 1000;
-  // HEAD bypasses our GET-only service worker cache.
-  const WATCH_FILES = [
-    'index.html','sw.js','update-check.js',
-    'mobile-ui.js','desktop-ui.js','creator-watch.js','context_engine.js','free-footage.js','director.js',
-    'mobile-ui.css','desktop-ui.css','creator-watch.css','free-footage.css','director.css',
-    'preview.html','watch.html','GUIDE.html','PRIVACY.html','manifest.webmanifest'
-  ];
-  const signatures = new Map();
+  const dismissedKey = 'clipit.release.dismissed.v1';
+  const parseId = value => typeof value === 'string' && /^[1-9][0-9]{0,11}$/.test(value)
+    ? Number(value) : 0;
+  const running = parseId(document.querySelector('meta[name="clipit-release"]')?.content);
+  if (!running) return;
   let checking = false;
-  let baselineVersion = null;
-  let dismissedVersion = null;
-  let presentedVersion = null;
+  let dismissedVersion = 0;
+  try { dismissedVersion = parseId(localStorage.getItem(dismissedKey)); } catch {}
+  let presentedVersion = 0;
   let notice = null;
   const style = document.createElement('style');
   style.textContent = `
@@ -31,7 +28,7 @@
 
 
   function showNotice(version) {
-    if (version === dismissedVersion) return;
+    if (version <= Math.max(running, dismissedVersion)) return;
     presentedVersion = version;
     if (!notice) {
       notice = document.createElement('aside');
@@ -42,8 +39,9 @@
       document.body.appendChild(notice);
       const copy = notice.querySelector('p');
       notice.querySelector('#clipit-update-later').addEventListener('click', () => {
-        // Dismiss only this file-signature version, not subsequent releases.
+        // Persist across launches, but never dismiss a newer release.
         dismissedVersion = presentedVersion;
+        try { localStorage.setItem(dismissedKey, String(dismissedVersion)); } catch {}
         notice.hidden = true;
       });
       notice.querySelector('#clipit-update-now').addEventListener('click', () => {
@@ -60,39 +58,21 @@
     notice.hidden = false;
   }
 
-  async function signature(file) {
-    const url = new URL('./' + file, document.baseURI);
-    const response = await fetch(url, {method:'HEAD',cache:'no-store'});
-    if (!response.ok) return null;
-    const etag = response.headers.get('etag');
-    if (etag) return 'etag:' + etag;
-    const modified = response.headers.get('last-modified');
-    if (modified) return 'modified:' + modified + '|size:' + (response.headers.get('content-length') || '');
-    return null;
-  }
-
   async function checkForUpdates() {
     if (checking || !navigator.onLine || document.hidden) return;
     checking = true;
     try {
-      const results = await Promise.all(WATCH_FILES.map(async file => {
-        try { return [file,await signature(file)]; } catch (_) { return [file,null]; }
-      }));
-      let usable = 0;
-      for (const [file, value] of results) {
-        if (!value) continue;
-        usable++;
-        signatures.set(file,value);
-      }
-      if (!usable) return; // Network and server failures aren't updates.
-      const version = JSON.stringify([...signatures.entries()].sort(([a],[b]) => a.localeCompare(b)));
-      if (baselineVersion === null) { baselineVersion = version; return; }
-      if (version !== baselineVersion && version !== dismissedVersion) {
-        if (version !== presentedVersion || !notice || notice.hidden) showNotice(version);
-      } else if (notice && !notice.hidden) {
-        notice.hidden = true;
-      }
-    } finally { checking = false; }
+      const response = await fetch(new URL('./release.json', document.baseURI), {cache:'no-store'});
+      if (!response.ok) return;
+      const manifest = await response.json();
+      const published = manifest?.schema === 1 ? parseId(manifest.releaseId) : 0;
+      if (!published) return;
+      try { dismissedVersion = Math.max(dismissedVersion, parseId(localStorage.getItem(dismissedKey))); } catch {}
+      if (published > Math.max(running, dismissedVersion)) {
+        if (published !== presentedVersion || !notice || notice.hidden) showNotice(published);
+      } else if (notice) notice.hidden = true;
+    } catch { /* Offline, transient failure or a not-yet-published manifest. */ }
+    finally { checking = false; }
   }
 
   if ('serviceWorker' in navigator) {
@@ -107,7 +87,7 @@
   document.addEventListener('visibilitychange',() => {
     if (!document.hidden) checkForUpdates();
   });
-  // Test seam: no external effects except the same HEAD checks as the timer.
+  // Test seam: use the same release lookup as the timer.
   window.ClipitUpdateCheck = {checkNow:checkForUpdates};
   checkForUpdates();
 })();
