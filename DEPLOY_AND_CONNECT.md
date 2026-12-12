@@ -77,3 +77,14 @@ so the empty string contains the public OAuth **client ID**, not a client secret
 - [YouTube quota & compliance](https://developers.google.com/youtube/data/guides/quota_and_compliance_audits)
 
 **Privacy:** never paste Google passwords, refresh tokens, or the client secret into a public repository or chat. The OAuth client ID itself is designed to be public.
+## Announce a CLIPIT release to installed apps
+
+Publishing ordinary edits does not trigger an update banner. For an intentional
+production release, run `node tools/stamp-release.mjs YYYYMMDD01` with an ID
+higher than the last published value (increment the suffix for additional
+releases that day). Commit both `index.html` and `release.json` together on the
+production release branch. Do not bump for drafts or previews. The installed app
+only offers an update if the live production release ID is newer than the page
+it is running. Later dismisses that specific release across launches. On
+rollback, publish the restored code with a **new** release ID if it should
+notify running clients.
