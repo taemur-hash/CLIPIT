@@ -105,7 +105,7 @@ body[data-clipit-screen=create] .primary{background:#baa5ff;color:#151128}
 </section>
 </div>
 <section class="card" id="directorStudio" aria-label="Director research and storyboard">
- <div class="director-eyebrow">OPTIONAL CREATIVE WORKFLOW · PREVIEW</div>
+ <h2>Channel directors</h2><p>Select a channel to open its dedicated Galaxy team and workflow.</p><iframe id="directorGalaxy" title="Channel director workspace" src="./galaxy/index.html?embedded=1" loading="lazy" style="display:block;width:100%;height:760px;min-height:70vh;border:1px solid #35405b;border-radius:14px;background:#090b17"></iframe><details style="margin-top:20px"><summary>Manual idea and storyboard tools</summary><div class="director-eyebrow">OPTIONAL CREATIVE WORKFLOW · PREVIEW</div>
  <h2>Director — Custom video ideas</h2>
  <p class="director-intro">Quick Clip remains the default. Director creates three original editorial prompts from real Creator Watch public video metadata. Titles and counts are research references, not automatic video analysis or a promise of popularity.</p>
  <div class="director-workflow"><div>01 · Research</div><div>02 · Plan shots</div><div>03 · Make your cut</div></div>
@@ -127,7 +127,7 @@ body[data-clipit-screen=create] .primary{background:#baa5ff;color:#151128}
    <button type="button" id="directorDownloadPlan" class="quiet">Download shot plan</button>
   </div>
  </div>
- <p class="director-note">Pexels source videos must be downloaded and checked on Pexels. CLIPIT currently imports and renders one source video per Quick Clip session; combining multiple storyboard shots into one export is a future development stage. No automatic YouTube downloading or publishing happens here.</p>
+ <p class="director-note">Pexels source videos must be downloaded and checked on Pexels. CLIPIT currently imports and renders one source video per Quick Clip session; combining multiple storyboard shots into one export is a future development stage. No automatic YouTube downloading or publishing happens here.</p></details>
 </section>
 <section class="card" id="freeFootage" aria-label="Free Footage">
   <div class="footage-eyebrow">SOURCE LIBRARY · FREE TO EDIT</div>
@@ -899,12 +899,16 @@ const ytSafeClientId=id=>/^\d+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.te
 function ytIsHosted(){return location.protocol==='https:'||(location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname))}
 function ytClientId(){return String(window.CLIP_STUDIO_YOUTUBE_CLIENT_ID||yt.clientId||'').trim()}
 function ytReady(){return Boolean(yt.token)&&Date.now()<yt.expiresAt-15000}
+function directorChannelState(){const frame=document.getElementById('directorGalaxy');if(!frame?.contentWindow)return;const channel=ytReady()&&yt.channel?{channelId:yt.channel.id,title:yt.channel.snippet?.title||yt.channel.id}:null;frame.contentWindow.postMessage({type:'clipit:director-channel',channel},location.origin)}
+window.addEventListener('message',e=>{const f=document.getElementById('directorGalaxy');if(e.origin===location.origin&&e.source===f?.contentWindow&&e.data?.type==='clipit:director-ready')directorChannelState()});
 function ytRenderConnection(){
  $('ytRefresh').disabled=!ytReady();$('ytDisconnect').disabled=!yt.token;
  $('ytPublishExternal').disabled=!ytReady()||!yt.external||yt.uploading;
  $('ytConnect').textContent=ytReady()?'Reconnect / switch channel':'Connect YouTube channel';
  $('ytChannelInfo').textContent=yt.channel?`Connected to: ${yt.channel.snippet?.title||yt.channel.id} (${yt.channel.id})`:'Channel: not connected';
  window.dispatchEvent(new Event('clipit:youtube-state'));
+ directorChannelState();
+
 }
 function ytLoadSettings(){
  try{yt.clientId=localStorage.getItem('clipstudio_yt_client_id')||''}catch(e){}

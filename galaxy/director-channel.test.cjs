@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),G=require('./engine.js');
+let s=G.init();const apply=c=>(s=G.reduce(s,{...c,expectedVersion:s.version}));
+apply({type:'brand.import',name:'Private demo',memory:['Private style guidance']});
+apply({type:'channel.sync',channelId:'UC_one',title:'Channel One'});const a=s.brands[1].id;
+apply({type:'brand.memory',brandId:a,text:'First channel only'});
+apply({type:'channel.sync',channelId:'UC_two',title:'Channel Two'});const b=s.brands[2].id;
+assert.notEqual(a,b);assert.equal(s.brands[2].memory.length,0);
+apply({type:'channel.sync',channelId:'UC_one',title:'Channel One renamed'});
+assert.equal(s.brands.length,3);assert.equal(s.brands[1].name,'Channel One renamed');
+assert.equal(s.brands[1].id,a);assert.equal(s.brands[1].memory[0].text,'First channel only');
+apply({type:'run.add',brandId:a,brief:'First campaign'});
+apply({type:'run.add',brandId:b,brief:'Second campaign'});
+assert.notEqual(s.runs[0].brandId,s.runs[1].brandId);
+assert.equal(s.brands[1].accounts[0].connection,'unverified');
+assert.throws(()=>apply({type:'brand.import',name:'Private demo',memory:['Duplicate']}));
+assert.throws(()=>apply({type:'brand.import',name:'Invalid',memory:[{}]}));
+console.log('PASS: director import, unique channel identity, rename, memory and campaign isolation, duplicate rejection, no auth tokens');
